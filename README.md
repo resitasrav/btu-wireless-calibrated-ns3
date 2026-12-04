@@ -1,128 +1,117 @@
-# BTÜ Ölçüm-Kalibrasyonlu Kablosuz Ağlar / ns-3 (2026–2027)
+# P09 — Ölçüm-Temelli Propagation ile 2.4 GHz vs 5 GHz
 
-Bu depo, **Kablosuz Ağlar** dersi dönem projesi için ortak araştırma ve simülasyon altyapısıdır.
+**Bursa Teknik Üniversitesi — Kablosuz Ağlar Dönem Projesi (2026–2027)**  
+**Proje Kodu:** `P09` (PHY / Propagation • Seviye: Intermediate / Orta • Core Koşu: 40)  
+**Grup Üyeleri:** Reşit ASRAV (`23360859080`) & Esma ÖZTÜRK (`23360859021`) — Eski Lab Grubu: `L03`
 
-Temel yaklaşımımız:
+> **Gizlilik Kuralı:** Bu depo, ders notlandırması tamamlanana kadar **private GitHub repository** olarak tutulur. Ortak public starter repo (`https://github.com/ifs5/btu-wireless-calibrated-ns3`) yalnızca kaynak referansıdır; çözümler public repoya push edilmez.
 
-`ÖLÇ -> KALİBRE ET -> DOĞRULA -> SİMÜLE ET -> ANALİZ ET -> AÇIKLA`
+---
 
-Tüm gruplar aynı ölçüm-temelli propagation baseline'ını, aynı seed/run politikasını ve ortak sonuç şemasını kullanır; fakat farklı network-level araştırma sorularını inceler. Böylece projeler ayrı olsa da dönem sonunda sonuçlar birleştirilebilir ve seçilen senaryolar yayın kalitesinde tekrar çalıştırılabilir.
+## 1. Araştırma Sorusu ve Core Deney Matrisi
 
-## Hedef ortam
+**Araştırma Sorusu:**  
+*Frequency-dependent 1 m reference loss ve measurement-informed distance exponent tutarlı ele alındığında 2.4 GHz ve 5.0 GHz aynı ağ koşulları altında throughput, PDR, gecikme ve kapsama trendi açısından nasıl karşılaştırılır?*
 
-- **ns-3.48**
-- Ortak ders ortamı için Linux/Ubuntu önerilir
-- Orkestrasyon ve analiz için Python 3.10+
-- Teknik değişken/alan adları (`project_id`, `n_sta`, `model_label` vb.) veri birleştirme ve yayın reproducibility'si için İngilizce tutulur; açıklamalar Türkçedir.
+- **Frozen Matrix Kaynağı:** [`projects/P09/matrix.json`](projects/P09/matrix.json) (onaysız değiştirilmez)
+- **Ortak Starter C++ Motoru:** [`ns3/btu-calibrated-wifi.cc`](ns3/btu-calibrated-wifi.cc) (`ns-3.48`)
+- **Sabit Koşullar:** `802.11ax`, `20 MHz`, `nSta = 10` (`ring` topoloji, AP merkezde), `txPower = 18 dBm`, `2 Mbps/STA` UDP (`packetSize = 1200 B`), `IdealWifiManager`, `simulationTimeS = 10 s`, `seed = 20261005`, `runs = [1, 2, 3, 4, 5]`.
+- **1 m Friis Referans Kaybı:** `2.4 GHz -> 40.052008 dB` (`$FRIIS_2_4`), `5.0 GHz -> 46.427183 dB` (`$FRIIS_5`), teorik fark `+6.375175 dB`.
 
-Resmî ns-3 dokümantasyonu: https://www.nsnam.org/docs/
+| `scenario_id` | Bant (GHz) | Mesafe (m) | 1 m Friis `ReferenceLoss` (dB) | Model | Koşu (`runs`) |
+|---|---:|---:|---:|---|---|
+| `b2p4-d5-P0` | 2.4 | 5 | `40.052008` | `P0-textbook` (`n=2.0`) | 1..5 |
+| `b2p4-d5-P1` | 2.4 | 5 | `40.052008` | `P1-calibrated` (`$N_MEDIAN`) | 1..5 |
+| `b2p4-d15-P0` | 2.4 | 15 | `40.052008` | `P0-textbook` (`n=2.0`) | 1..5 |
+| `b2p4-d15-P1` | 2.4 | 15 | `40.052008` | `P1-calibrated` (`$N_MEDIAN`) | 1..5 |
+| `b5p0-d5-P0` | 5.0 | 5 | `46.427183` | `P0-textbook` (`n=2.0`) | 1..5 |
+| `b5p0-d5-P1` | 5.0 | 5 | `46.427183` | `P1-calibrated` (`$N_MEDIAN`) | 1..5 |
+| `b5p0-d15-P0` | 5.0 | 15 | `46.427183` | `P0-textbook` (`n=2.0`) | 1..5 |
+| `b5p0-d15-P1` | 5.0 | 15 | `46.427183` | `P1-calibrated` (`$N_MEDIAN`) | 1..5 |
 
-## Hızlı başlangıç
+---
 
-### 1. ns-3.48'i kurun ve doğrulayın
+## 2. Kritik Bilimsel Sınır (P09 Özel Kuralı)
 
-Kurulum adımları için [`environment/SETUP.md`](environment/SETUP.md) dosyasını izleyin.
+- **Week 3 kesim noktası `A` (dBm) ≠ ns-3 `ReferenceLoss` (dB):** Core akışta `ReferenceDistance = 1 m` ve `ReferenceLoss = ilgili frekansta 1 m Friis kaybı` kullanılır; ölçümden taşınan temel parametre `n` değeridir.
+- **Ortak `n` Varsayımı:** 5 GHz ölçümlerinden gelen sınıf medyan `n` değerinin 2.4 GHz'de kullanılması yalnızca **ortak geometri altında kontrollü senaryo varsayımıdır**; *"2.4 GHz ayrıca ölçülerek kalibre edildi"* şeklinde raporlanamaz.
+- **Kalibrasyon Durumu:** `calibration/outputs/calibrated-channel.json` starter içindeki **sentetik demo** dosyasıdır. Eğitmen resmi `class_calibration_v1` dosyasını yayımladığında `calibration/outputs/class_calibration_v1.json` olarak eklenip tüm core koşular bu dosya ile yürütülecektir.
 
-### 2. Week 2–3 ölçümlerinizi ortak şemaya aktarın
+---
 
-Şablon:
-
-`calibration/raw/measurement_template.csv`
-
-Sınıf ölçümlerinden calibration üretmek için:
-
-```bash
-python3 scripts/estimate_calibration.py calibration/raw/class_measurements.csv \
-  --output-json calibration/outputs/calibrated-channel.json \
-  --summary-csv calibration/outputs/calibration-units.csv
-```
-
-Bu adım her ölçüm birimi/grup için log-distance exponent `n` hesaplar; sınıf ortak kalibrasyonu için grup bazlı `n` değerlerinin median/Q1/Q3 özetini üretir.
-
-### 3. Size atanan projeyi açın
-
-Örneğin P01:
+## 3. Depo Düzeni
 
 ```text
-projects/P01/
-├── README.md
-└── matrix.json
+btu-wireless-calibrated-ns3/
+├── README.md                          # P09 proje özeti ve reproducibility rehberi
+├── AI_USAGE.md                        # Zorunlu AI/LLM şeffaflık ve doğrulama kaydı
+├── upstream/starter-version.txt       # Starter sürüm, ns-3.48 ve SHA-256 kayıtları
+├── ns3/btu-calibrated-wifi.cc         # Dondurulmuş ortak ns-3.48 starter C++ kodu
+├── code/run_p09.py                    # P09 güvenli çalıştırma aracı (checkpoint + demo koruması)
+├── scripts/                           # Starter scriptleri (run_matrix, validate, aggregate, estimate)
+├── projects/P09/                      # Dondurulmuş P09 matrix.json ve starter README
+├── config/p09_project_card.md         # P09 proje kartı ve parametre özeti
+├── calibration/                       # Ölçüm şablonu ve kalibrasyon JSON çıktıları
+├── data/
+│   ├── raw/L03_lab03_audit.md         # Eski L03 Lab 03 ölçüm denetim raporu
+│   └── processed/                     # İşlenmiş ölçüm çıktıları
+├── results/
+│   ├── raw/                           # Dry-run planı ve ham ns-3 CSV çıktıları (elle düzenlenmez)
+│   └── summary/                       # Mean, SD ve %95 GA özet CSV çıktıları
+├── analysis/
+│   ├── verify_p09_pipeline.py         # Otomatik bütünlük, katalog ve 40 koşuluk dry-run kontrolü
+│   └── plot_p09_results.py            # Tekrarlanabilir grafik üretim scripti
+├── figures/                           # Script ile üretilen rapor/sunum grafikleri
+├── report/                            # Final rapor (6–8 sf) ve sunum (≤5 slayt) taslakları
+└── docs/                              # Ders belgeleri + P09_CHECKLIST.md & P09_ENVIRONMENT_SETUP.md
 ```
 
-16 projenin özeti için [`docs/PROJECT_CATALOG.md`](docs/PROJECT_CATALOG.md) dosyasına bakın.
+---
 
-### 4. Önce dry-run yapın
+## 4. Hızlı Komutlar (Reproducibility)
+
+### 4.1. Bütünlük, Katalog ve Dry-Run Kontrolü (ns-3 olmadan)
 
 ```bash
-python3 scripts/run_matrix.py \
+python3 analysis/verify_p09_pipeline.py
+python3 code/run_p09.py --ns3-root /path/to/ns-3.48 --dry-run
+```
+
+### 4.2. Hafta 7 Baseline Checkpoint (P0 vs P1)
+
+```bash
+python3 code/run_p09.py \
   --ns3-root /path/to/ns-3.48 \
-  --matrix projects/P01/matrix.json \
-  --dry-run
+  --calibration calibration/outputs/class_calibration_v1.json \
+  --scenarios b5p0-d5-P0,b5p0-d5-P1 \
+  --runs 1 \
+  --output results/raw/P09_baseline_checkpoint.csv
 ```
 
-Komutlar beklediğiniz gibiyse `--dry-run` seçeneğini kaldırarak deney matrisini çalıştırın.
-
-### 5. Sonuçları doğrulayın ve özetleyin
+### 4.3. Tüm 40 Core Koşusu, Doğrulama, Özet ve Grafik Üretimi
 
 ```bash
-python3 scripts/validate_results.py results/P01_raw.csv
-python3 scripts/aggregate_results.py results/P01_raw.csv --output results/P01_summary.csv
+python3 code/run_p09.py \
+  --ns3-root /path/to/ns-3.48 \
+  --calibration calibration/outputs/class_calibration_v1.json \
+  --output results/raw/P09_raw.csv
+
+python3 scripts/validate_results.py results/raw/P09_raw.csv
+
+python3 scripts/aggregate_results.py results/raw/P09_raw.csv \
+  --output results/summary/P09_summary.csv
+
+python3 analysis/plot_p09_results.py \
+  --summary results/summary/P09_summary.csv \
+  --out-dir figures
 ```
 
-## Ortak propagation durumları
+---
 
-- **P0 — Textbook:** `n = 2.0`
-- **P1 — Calibrated:** sınıf median `n`
-- **P2 — Optimistic:** sınıf Q1 `n` (çoğunlukla sensitivity/bonus)
-- **P3 — Pessimistic:** sınıf Q3 `n` (çoğunlukla sensitivity/bonus)
+## 5. İlgili Proje Belgeleri
 
-Önemli modelleme kuralı: Week 3'te fit edilen RSSI intercept `A`, ns-3 `ReferenceLoss` ile aynı şey değildir. Core workflow'da `ReferenceLoss`, ilgili frekans için 1 m Friis loss olarak hesaplanır; ölçümden doğrudan aktardığımız temel parametre `n` değeridir.
-
-## Starter kapsamı
-
-Ortak `ns3/btu-calibrated-wifi.cc` motoru şu projelerin temel starter'ıdır:
-
-**P01, P02, P04–P11, P13 ve P16.**
-
-P03, P12, P14 ve P15; hidden terminal, iki BSS interference, EDCA ve OFDMA gibi mekanizmalar nedeniyle özel starter gerektirir. Bu projelerde resmî ns-3.48 örnekleri temel alınır. Ayrıntılar: [`docs/ADVANCED_STARTERS.md`](docs/ADVANCED_STARTERS.md).
-
-## Repo nasıl kullanılacak?
-
-Bu **public instructor repository** şunları içerir:
-
-- ortak starter code,
-- kalibrasyon araçları,
-- proje matrisleri,
-- ortak sonuç şeması,
-- reproducibility kuralları,
-- AI/LLM kullanım politikası,
-- dönem sonunda anonimleştirilmiş/agregat research artifacts.
-
-Öğrenci grupları geliştirmelerini **grading tamamlanana kadar private repository** üzerinde yapmalıdır. Public repodan starter sürümü alınır; öğrenci repo'sunda kendi kodu, `AI_USAGE.md`, raw results ve analysis dosyaları tutulur. Ayrıntılı akış: [`docs/REPO_KULLANIMI.md`](docs/REPO_KULLANIMI.md).
-
-## Öğrenci belgeleri
-
-- Proje şartnamesi: [`docs/PROJECT_SPEC.md`](docs/PROJECT_SPEC.md)
-- Proposal şablonu: [`docs/PROPOSAL_TEMPLATE.md`](docs/PROPOSAL_TEMPLATE.md)
-- AI/LLM politikası: [`docs/AI_POLICY.md`](docs/AI_POLICY.md)
-- Repo kullanım kılavuzu: [`docs/REPO_KULLANIMI.md`](docs/REPO_KULLANIMI.md)
-
-## AI / LLM kullanımı
-
-AI araçları yasak değildir. İlke:
-
-> **AI kullanımına izin verilir; önemli kullanım açıklanmalı, doğrulanmalı ve öğrenci tarafından anlaşılmalıdır.**
-
-Her öğrenci reposunda `AI_USAGE.md` bulunmalıdır. Ayrıntılar: [`docs/AI_POLICY.md`](docs/AI_POLICY.md).
-
-## Reproducibility
-
-Aynı `matrix.json`, calibration dosyası, seed/run politikası ve commit ile sonuçların tekrar üretilebilir olması beklenir. Kurallar: [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md).
-
-## Lisans
-
-ns-3 ile bağlantılı starter C++ kodu `GPL-2.0-only` uyumluluğu gözetilerek hazırlanmıştır. Depoda GNU GPL v2 lisans metni `LICENSE` altında yer alır.
-
-## Eğitmen için release notu
-
-Öğrencilere dağıtmadan önce common starter ve özel starter'lar aynı ns-3.48 ortamında compile/smoke-test edilmelidir. Kontrol listesi: [`docs/INSTRUCTOR_RELEASE_CHECKLIST.md`](docs/INSTRUCTOR_RELEASE_CHECKLIST.md).
+- Takip ve milestone listesi: [`docs/P09_CHECKLIST.md`](docs/P09_CHECKLIST.md)
+- WSL2 / Ubuntu `ns-3.48` kurulum rehberi: [`docs/P09_ENVIRONMENT_SETUP.md`](docs/P09_ENVIRONMENT_SETUP.md)
+- L03 ölçüm denetimi: [`data/raw/L03_lab03_audit.md`](data/raw/L03_lab03_audit.md)
+- AI kullanım kaydı: [`AI_USAGE.md`](AI_USAGE.md)
+- Dersin orijinal kılavuzları: [`docs/REPO_KULLANIMI.md`](docs/REPO_KULLANIMI.md), [`docs/PROJECT_SPEC.md`](docs/PROJECT_SPEC.md), [`docs/AI_POLICY.md`](docs/AI_POLICY.md), [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md)
