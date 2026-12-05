@@ -1,0 +1,26 @@
+unit_id,session_id,device_id,bssid,band_ghz,distance_m,sample,rssi_dbm,notes
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,1,1,-54,band_channel=5GHz/149; noise_dbm=-94
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,1,2,-57,band_channel=5GHz/149; noise_dbm=-94
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,1,3,-61,band_channel=5GHz/149; noise_dbm=-94
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,1,4,-55,band_channel=5GHz/149; noise_dbm=-94
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,1,5,-51,band_channel=5GHz/149; noise_dbm=-94
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,2,1,-58,band_channel=5GHz/149; noise_dbm=-94
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,2,2,-57,band_channel=5GHz/149; noise_dbm=-94
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,2,3,-54,band_channel=5GHz/149; noise_dbm=-94
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,2,4,-59,band_channel=5GHz/149; noise_dbm=-94
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,2,5,-60,band_channel=5GHz/149; noise_dbm=-94
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,4,1,-66,band_channel=5GHz/149; noise_dbm=-94
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,4,2,-66,band_channel=5GHz/149; noise_dbm=-94
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,4,3,-63,band_channel=5GHz/149; noise_dbm=-94
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,4,4,-64,band_channel=5GHz/149; noise_dbm=-94
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,4,5,-65,band_channel=5GHz/149; noise_dbm=-94
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,8,1,-69,band_channel=5GHz/149; noise_dbm=-94
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,8,2,-68,band_channel=5GHz/149; noise_dbm=-94
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,8,3,-70,band_channel=5GHz/149; noise_dbm=-94
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,8,4,-70,band_channel=5GHz/149; noise_dbm=-94
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,8,5,-68,band_channel=5GHz/149; noise_dbm=-94
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,12,1,-73,band_channel=5GHz/149; noise_dbm=-94
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,12,2,-71,band_channel=5GHz/149; noise_dbm=-94
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,12,3,-71,band_channel=5GHz/149; noise_dbm=-94
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,12,4,-75,band_channel=5GHz/149; noise_dbm=-94
+W02_G01_5GHZ,W02,Mac_G01,5e:85:aa:bb:e3:a8,5.0,12,5,-74,band_channel=5GHz/149; noise_dbm=-94

@@ -1,0 +1,26 @@
+unit_id,session_id,device_id,bssid,band_ghz,distance_m,sample,rssi_dbm,notes
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,1,1,-48,band_channel=2.4 GHz / ch 1 (20 MHz); noise_dbm=-91
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,1,2,-55,band_channel=2.4 GHz / ch 1 (20 MHz); noise_dbm=-93
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,1,3,-50,band_channel=2.4 GHz / ch 1 (20 MHz); noise_dbm=-93
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,1,4,-51,band_channel=2.4 GHz / ch 1 (20 MHz); noise_dbm=-92
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,1,5,-51,band_channel=2.4 GHz / ch 1 (20 MHz); noise_dbm=-92
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,2,1,-55,band_channel=2.4 GHz / ch 1 (20 MHz); noise_dbm=-92
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,2,2,-54,band_channel=2.4 GHz / ch 1 (20 MHz); noise_dbm=-92
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,2,3,-53,band_channel=2.4 GHz / ch 1 (20 MHz); noise_dbm=-90
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,2,4,-54,band_channel=2.4 GHz / ch 1 (20 MHz); noise_dbm=-91
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,2,5,-54,band_channel=2.4 GHz / ch 1 (20 MHz); noise_dbm=-91
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,4,1,-63,band_channel=2.4 GHz / ch 1 (20 MHz); noise_dbm=-96
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,4,2,-70,band_channel=2.4 GHz / ch 1 (20 MHz); noise_dbm=-96
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,4,3,-67,band_channel=2.4 GHz / ch 1 (20 MHz); noise_dbm=-96
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,4,4,-67,band_channel=2.4 GHz / ch 1 (20 MHz); noise_dbm=-96
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,4,5,-67,band_channel=2.4 GHz / ch 1 (20 MHz); noise_dbm=-96
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,8,1,-68,band_channel=2.4 GHz / ch 1 (20 MHz); noise_dbm=-96
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,8,2,-71,band_channel=2.4 GHz / ch 1 (20 MHz); noise_dbm=-96
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,8,3,-71,band_channel=2.4 GHz / ch 1 (20 MHz); noise_dbm=-96
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,8,4,-70,band_channel=2.4 GHz / ch 1 (20 MHz); noise_dbm=-96
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,8,5,-70,band_channel=2.4 GHz / ch 1 (20 MHz); noise_dbm=-96
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,12,1,-70,band_channel=2.4 GHz / ch 11 (20 MHz); noise_dbm=-94
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,12,2,-69,band_channel=2.4 GHz / ch 11 (20 MHz); noise_dbm=-98
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,12,3,-70,band_channel=2.4 GHz / ch 11 (20 MHz); noise_dbm=-98
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,12,4,-70,band_channel=2.4 GHz / ch 11 (20 MHz); noise_dbm=-97
+W02_U02_2P4GHZ,W02,MacBook_Hotspot_2p4,4a:a4:2f:7e:0b:1f,2.4,12,5,-70,band_channel=2.4 GHz / ch 11 (20 MHz); noise_dbm=-97

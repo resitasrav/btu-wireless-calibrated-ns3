@@ -1,0 +1,2 @@
+unit_id,n,slope_db_per_decade,intercept_A_dbm,r_squared,sample_count,device_count,bssid_count,session_count
+W02_G01_5GHZ,1.650886,-16.508856,-54.433198,0.892516,25,1,1,1

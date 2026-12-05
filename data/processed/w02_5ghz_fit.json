@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "band_ghz": 5.0,
+  "reference_distance_m": 1.0,
+  "reference_loss_db": 46.427183,
+  "reference_loss_method": "1 m Friis; ölçülen RSSI intercept değerinin path loss olduğu varsayılmaz",
+  "n_textbook": 2.0,
+  "n_median": 1.650886,
+  "n_q1": 1.650886,
+  "n_q3": 1.650886,
+  "n_iqr": 0.0,
+  "unit_count": 1,
+  "aggregation": "ölçüm birimi başına log-distance exponent tahminlerinin medianı"
+}

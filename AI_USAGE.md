@@ -31,7 +31,29 @@ Bu dosya, BTÜ Kablosuz Ağlar (2026–2027) **AI / LLM Kullanım Politikası** 
 
 ---
 
-## Kayıt 2 — (Şablon — Sonraki Önemli Kullanım İçin)
+## Kayıt 2 — Hafta 2 Sınıf Ölçüm Paketi (`Ölçümler.zip`) Çıkarma, Denetim ve Fit Doğrulaması
+
+- **Araç:** Antigravity (Gemini)
+- **Tarih:** 2026-12-05
+- **Amaç:** Eğitmen tarafından paylaşılan `Ölçümler.zip` arşivindeki 5 ham CSV dosyasını repo içine uygun şekilde yerleştirmek, arşivi temizlemek, Şartname v2 §4.1 kriterleriyle denetlemek ve geçerli dBm setlerini `scripts/estimate_calibration.py` ile analiz etmek.
+- **Etkilenen dosya / analiz:**
+  - `data/raw/w02/*.csv` (5 ham CSV orijinal haliyle çıkarıldı; `data/raw/Ölçümler.zip` silindi)
+  - `data/raw/week02_class_audit.md`
+  - `data/processed/w02_valid_5ghz.csv`, `data/processed/w02_5ghz_fit.json`, `data/processed/w02_5ghz_units.csv`
+  - `data/processed/w02_valid_2p4ghz.csv`, `data/processed/w02_2p4ghz_fit.json`, `data/processed/w02_2p4ghz_units.csv`
+- **AI ne önerdi?**
+  - Windows MAX_PATH sınırından kaçınmak için ham dosyaların `data/raw/w02/` altında orijinal haliyle saklanması.
+  - Yalnız yüzde (`%`) içeren 3 dosyanın reddedilmesi (`% -> dBm` dönüşümü yapılmaması) ve yalnız gerçek dBm içeren 2 setin anonimleştirilmiş `unit_id` ile ortak şemaya aktarılması.
+  - Yalnız 1 adet geçerli 5 GHz dBm seti olduğundan bu çıktının resmi `class_calibration_v1` yerine konulmayıp `data/processed/` altında denetim çıktısı olarak tutulması.
+- **Nasıl doğruladık?**
+  - 5 CSV dosyasının tamamı satır satır incelendi (Excel BSSID autofill hatası ve boş `signal_dbm` sütunları doğrudan dosya içeriğinden teyit edildi).
+  - Resmî `scripts/estimate_calibration.py` doğrudan çalıştırılarak `W02_G01_5GHZ` (`n = 1.650886`, `R² = 0.8925`) ve `W02_U02_2P4GHZ` (`n = 1.978643`, `R² = 0.8736`) çıktıları üretildi.
+- **İnsan tarafından yapılan değişiklik / karar:**
+  - Denetim sonuçları ekip tarafından incelenecek; eğitmen resmi `class_calibration_v1` sürümünü yayımladığında core simülasyonlar o dosya ile yürütülecektir.
+
+---
+
+## Kayıt 3 — (Şablon — Sonraki Önemli Kullanım İçin)
 
 - **Araç:**
 - **Tarih:**

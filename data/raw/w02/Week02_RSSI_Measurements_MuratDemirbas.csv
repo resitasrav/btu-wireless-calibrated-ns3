@@ -1,0 +1,26 @@
+student_or_group,device,distance_m,sample,signal_dbm,signal_percent,noise_dbm,bssid,band_channel,notes
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,1,1,-48,100,-91,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 1 (20 MHz),09:00:14 | 802.11n | 144 Mb/sn | MCS 15 | NSS 2
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,1,2,-55,90,-93,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 1 (20 MHz),09:00:52 | 802.11n | 144 Mb/sn | MCS 15 | NSS 2
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,1,3,-50,100,-93,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 1 (20 MHz),09:01:00 | 802.11n | 144 Mb/sn | MCS 15 | NSS 2
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,1,4,-51,98,-92,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 1 (20 MHz),09:01:00 | 802.11n | 144 Mb/sn | MCS 15 | NSS 3
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,1,5,-51,98,-92,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 1 (20 MHz),09:01:00 | 802.11n | 144 Mb/sn | MCS 15 | NSS 4
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,2,1,-55,90,-92,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 1 (20 MHz),09:01:16 | 802.11n | 144 Mb/sn | MCS 15 | NSS 2
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,2,2,-54,92,-92,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 1 (20 MHz),09:01:20 | 802.11n | 144 Mb/sn | MCS 15 | NSS 2
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,2,3,-53,94,-90,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 1 (20 MHz),09:01:30 | 802.11n | 144 Mb/sn | MCS 15 | NSS 2
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,2,4,-54,92,-91,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 1 (20 MHz),09:01:30 | 802.11n | 144 Mb/sn | MCS 15 | NSS 3
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,2,5,-54,92,-91,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 1 (20 MHz),09:01:30 | 802.11n | 144 Mb/sn | MCS 15 | NSS 4
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,4,1,-63,74,-96,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 1 (20 MHz),09:01:53 | 802.11n | 117 Mb/sn | MCS 12 | NSS 2
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,4,2,-70,60,-96,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 1 (20 MHz),09:01:59 | 802.11n | 117 Mb/sn | MCS 12 | NSS 2
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,4,3,-67,66,-96,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 1 (20 MHz),09:02:01 | 802.11n | 115 Mb/sn | MCS 7 | NSS 1
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,4,4,-67,66,-96,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 1 (20 MHz),09:02:01 | 802.11n | 115 Mb/sn | MCS 7 | NSS 2
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,4,5,-67,66,-96,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 1 (20 MHz),09:02:01 | 802.11n | 115 Mb/sn | MCS 7 | NSS 3
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,8,1,-68,64,-96,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 1 (20 MHz),09:03:41 | 802.11n | 72 Mb/sn | MCS 7 | NSS 1
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,8,2,-71,58,-96,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 1 (20 MHz),09:04:32 | 802.11n | 72 Mb/sn | MCS 7 | NSS 1
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,8,3,-71,58,-96,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 1 (20 MHz),09:04:37 | 802.11n | 72 Mb/sn | MCS 7 | NSS 1
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,8,4,-70,60,-96,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 1 (20 MHz),09:04:47 | 802.11n | 72 Mb/sn | MCS 7 | NSS 1
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,8,5,-70,60,-96,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 1 (20 MHz),09:04:54 | 802.11n | 72 Mb/sn | MCS 7 | NSS 1
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,12,1,-70,60,-94,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 11 (20 MHz),09:05:20 | 802.11n | 86 Mb/sn | MCS 12 | NSS 2 
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,12,2,-69,62,-98,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 11 (20 MHz),09:05:26 | 802.11n | 78 Mb/sn | MCS 12 | NSS 2
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,12,3,-70,60,-98,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 11 (20 MHz),09:05:34 | 802.11n | 104 Mb/sn | MCS 12 | NSS 4
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,12,4,-70,60,-97,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 11 (20 MHz),09:05:35 | 802.11n | 104 Mb/sn | MCS 12 | NSS 3
+Murat Demirbaş,MacBook (en0) -> Murat iPhone'u hotspot,12,5,-70,60,-97,4a:a4:2f:7e:0b:1f,2.4 GHz / ch 11 (20 MHz),09:05:45 | 802.11n | 104 Mb/sn | MCS 12 | NSS 4
