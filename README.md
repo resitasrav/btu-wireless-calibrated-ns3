@@ -70,18 +70,19 @@ btu-wireless-calibrated-ns3/
 
 ## 4. Hızlı Komutlar (Reproducibility)
 
-### 4.1. Bütünlük, Katalog ve Dry-Run Kontrolü (ns-3 olmadan)
+### 4.1. Bütünlük, Katalog ve Dry-Run Kontrolü
 
 ```bash
 python3 analysis/verify_p09_pipeline.py
-python3 code/run_p09.py --ns3-root /path/to/ns-3.48 --dry-run
+python3 code/run_p09.py --dry-run
 ```
+
+*(Not: `code/run_p09.py`, `--ns3-root` verilmediğinde `$NS3_ROOT` ortam değişkenini veya `~/ns3/ns-3.48` dizinini otomatik algılar.)*
 
 ### 4.2. Hafta 7 Baseline Checkpoint (P0 vs P1)
 
 ```bash
 python3 code/run_p09.py \
-  --ns3-root /path/to/ns-3.48 \
   --calibration calibration/outputs/class_calibration_v1.json \
   --scenarios b5p0-d5-P0,b5p0-d5-P1 \
   --runs 1 \
@@ -92,7 +93,6 @@ python3 code/run_p09.py \
 
 ```bash
 python3 code/run_p09.py \
-  --ns3-root /path/to/ns-3.48 \
   --calibration calibration/outputs/class_calibration_v1.json \
   --output results/raw/P09_raw.csv
 
@@ -110,6 +110,7 @@ python3 analysis/plot_p09_results.py \
 
 ## 5. İlgili Proje Belgeleri
 
+- Ekip iş planı ve görev dağılımı: [`docs/P09_WORK_PLAN.md`](docs/P09_WORK_PLAN.md)
 - Takip ve milestone listesi: [`docs/P09_CHECKLIST.md`](docs/P09_CHECKLIST.md)
 - WSL2 / Ubuntu `ns-3.48` kurulum rehberi: [`docs/P09_ENVIRONMENT_SETUP.md`](docs/P09_ENVIRONMENT_SETUP.md)
 - L03 ölçüm denetimi: [`data/raw/L03_lab03_audit.md`](data/raw/L03_lab03_audit.md)

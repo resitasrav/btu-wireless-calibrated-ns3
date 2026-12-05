@@ -1,10 +1,17 @@
 # P09 Ortam Kurulum ve ns-3.48 Çalıştırma Rehberi
 
-Hedef simülatör **ns-3.48** olup dersin desteklediği ortam **Linux / Ubuntu**'dur. Windows üzerinde en temiz kurulum **WSL2 (Ubuntu 24.04)** veya bir **Ubuntu 24.04 VM** ile yapılır.
+Hedef simülatör **ns-3.48** olup dersin desteklediği ortam **Linux / Ubuntu 24.04**'tür.
+
+> **Mevcut Linux Makine Durumu (Doğrulandı):**
+> - `ns-3.48` kurulu dizin: `~/ns3/ns-3.48`
+> - `code/run_p09.py` aracı `--ns3-root` verilmediğinde `$NS3_ROOT` ortam değişkenini, ardından `~/ns3/ns-3.48` dizinini **otomatik bulur**.
+> - Sistem `python3` (3.12.3) üzerinde `matplotlib`, `pandas` ve `numpy` halihazırda kuruludur; ek `venv` açmadan doğrudan çalıştırılabilir.
 
 ---
 
-## 1. Windows Üzerinde WSL2 Ubuntu Kurulumu
+## 1. Sıfırdan Kurulum (Yeni Makine / Takım Arkadaşı İçin)
+
+### Windows Üzerinde WSL2 Ubuntu (İsteğe Bağlı)
 
 Windows PowerShell'i **Yönetici olarak** açıp:
 
@@ -12,58 +19,49 @@ Windows PowerShell'i **Yönetici olarak** açıp:
 wsl --install -d Ubuntu-24.04
 ```
 
-Yeniden başlatma sonrası Ubuntu terminalini açıp kullanıcı/parola oluşturun.
+### Ubuntu İçinde `ns-3.48` Bağımlılıkları ve Build
 
----
-
-## 2. Ubuntu İçinde ns-3.48 Bağımlılıkları ve Build
-
-> **Önemli:** `ns-3.48` kaynak ağacını bu git reposunun **dışında** (ör. `~/ns3-workspace/ns-allinone-3.48/ns-3.48`) tutun; git'e commit edilmez.
+> **Önemli:** `ns-3.48` kaynak ağacını bu git reposunun **dışında** (ör. `~/ns3/ns-3.48`) tutun; git'e commit edilmez.
 
 ```bash
 sudo apt update
 sudo apt install -y g++ python3 python3-pip python3-venv cmake ninja-build git ccache wget tar bzip2
 
-mkdir -p ~/ns3-workspace && cd ~/ns3-workspace
+mkdir -p ~/ns3 && cd ~/ns3
 wget https://www.nsnam.org/releases/ns-allinone-3.48.tar.bz2
 tar xjf ns-allinone-3.48.tar.bz2
-cd ns-allinone-3.48/ns-3.48
+mv ns-allinone-3.48/ns-3.48 ~/ns3/ns-3.48
+cd ~/ns3/ns-3.48
 
 ./ns3 configure --build-profile=optimized --enable-examples
 ./ns3 build
-./ns3 run examples/wireless/wifi-simple-infra
 ```
 
 ---
 
-## 3. P09 Deneylerini Çalıştırma
+## 2. P09 Deneylerini Çalıştırma (Ubuntu / Linux)
 
-WSL içinde repoyu Linux dosya sistemine klonlayın (veya `/mnt/c/...` yolundan erişin):
+Repo dizinine girin:
 
 ```bash
-cd ~/ns3-workspace
-git clone https://github.com/resitasrav/btu-wireless-calibrated-ns3.git
-cd btu-wireless-calibrated-ns3
-
-python3 -m venv .venv
-source .venv/bin/activate
-pip install matplotlib numpy pandas
+cd ~/Desktop/kablosuz-aglar/btu-wireless-calibrated-ns3
 ```
+
+*(Farklı bir dizinde `ns-3.48` kullanıyorsanız `export NS3_ROOT=/yol/ns-3.48` ayarlayabilir veya her komuta `--ns3-root /yol/ns-3.48` verebilirsiniz.)*
 
 ### Adım A — Bütünlük ve Dry-Run
 
 ```bash
 python3 analysis/verify_p09_pipeline.py
-python3 code/run_p09.py \
-  --ns3-root ~/ns3-workspace/ns-allinone-3.48/ns-3.48 \
-  --dry-run
+python3 code/run_p09.py --dry-run
 ```
 
 ### Adım B — Hafta 7 Baseline Checkpoint (P0 vs P1)
 
+Resmî `calibration/outputs/class_calibration_v1.json` eklendikten sonra:
+
 ```bash
 python3 code/run_p09.py \
-  --ns3-root ~/ns3-workspace/ns-allinone-3.48/ns-3.48 \
   --calibration calibration/outputs/class_calibration_v1.json \
   --scenarios b5p0-d5-P0,b5p0-d5-P1 \
   --runs 1 \
@@ -72,11 +70,10 @@ python3 code/run_p09.py \
 python3 scripts/validate_results.py results/raw/P09_baseline_checkpoint.csv
 ```
 
-### Adım C — Tüm 40 Core Koşusu, Doğrulama, Özet ve Grafikler
+### Adım C — Tüm 40 Core Koşusu, Doğrulama, Özet ve Grafik Üretimi
 
 ```bash
 python3 code/run_p09.py \
-  --ns3-root ~/ns3-workspace/ns-allinone-3.48/ns-3.48 \
   --calibration calibration/outputs/class_calibration_v1.json \
   --output results/raw/P09_raw.csv
 
@@ -90,4 +87,4 @@ python3 analysis/plot_p09_results.py \
   --out-dir figures
 ```
 
-> **Not:** GitHub repo ayarlarından deponun **Private** olduğundan ve Esma Öztürk'ün collaborator olarak eklendiğinden emin olun. Kampüs/kurumsal ağda `schannel: SEC_E_UNTRUSTED_ROOT` SSL hatası alınırsa farklı ağdan veya uygun sertifika ayarıyla push edin.
+> **Not:** GitHub repo ayarlarından deponun **Private** olduğundan ve Esma Öztürk'ün collaborator olarak eklendiğinden emin olun.

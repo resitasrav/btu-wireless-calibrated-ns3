@@ -1,17 +1,25 @@
 public_starter_repo: https://github.com/ifs5/btu-wireless-calibrated-ns3
-starter_tag: PENDING_UPSTREAM_CHECK (yerel snapshot: btu-wireless-calibrated-ns3.zip, 2026-10-11)
+upstream_branch: main
+upstream_head_commit: bafa42b6afea29bb14fc11b501900e02f63d7a28 (kontrol: 2026-12-05, tag yok)
+starter_snapshot: btu-wireless-calibrated-ns3.zip (2026-10-11)
 initial_repo_commit: 00665718c0e9a359028f8ab282bd8a0ae61e6217
 project_id: P09
 ns-3_version: 3.48
+ns-3_local_path: ~/ns3/ns-3.48
+build_environment: Ubuntu 24.04 x86_64; g++ 13.3.0; cmake 3.28.3; python3 3.12.3
 calibration_file: PENDING (class_calibration_v1 bekleniyor; calibration/outputs/calibrated-channel.json yalniz sentetik demo icindir)
 seed_policy: seed=20261005; runs=1,2,3,4,5
 
-frozen_file_hashes_sha256:
+frozen_file_hashes_sha256_lf:
+  ns3/btu-calibrated-wifi.cc: 63EFF9AFFB05B3C956751C76CBDAA0E7F3A229D8F52D3A661EC36F3459DA6421
+  projects/P09/matrix.json: ECB75ECFB59633821F11F8E32108051AE4723A64603B68FD8EA5BE9AAB6FD495
+  calibration/outputs/calibrated-channel.json: 5A9618D48B4415458A70ADE07F12606301241320FAB296D4CF3D3D499F6B3525
+
+frozen_file_hashes_sha256_crlf_windows_ref:
   ns3/btu-calibrated-wifi.cc: 227F1A541CD9CF7D28E4ADC2F7321CDB22AD4723E4BECEFBA741225917FA2791
   projects/P09/matrix.json: 78FAFD286E733663B4238ADC99971E0663FAF90DA98CEBB81D32165E7DD83D6C
   calibration/outputs/calibrated-channel.json: 4D51497D59BD2CF68F6334B43093543F442468D3A185FEE87764F64159922893
 
 notes:
-  - Yerel ağdaki SSL kök sertifikası kısıtı nedeniyle upstream GitHub'dan canlı tag/SHA sorgulanamadı.
-  - Engelsiz bir ağdan (veya GitHub web arayüzünden) `https://github.com/ifs5/btu-wireless-calibrated-ns3` son tag/commit SHA bilgisini kontrol edip `starter_tag` ve `upstream_commit` satırlarını güncelleyin.
+  - Dondurulmuş dosyaların ilk commit (0066571) ile git diff'i boştur; LF ve CRLF hash farkı yalnız işletim sistemi satır sonu farkından kaynaklanır.
   - Eğitmen `class_calibration_v1` dosyasını yayımladığında `calibration/outputs/class_calibration_v1.json` olarak ekleyip SHA-256 değerini buraya işleyin.

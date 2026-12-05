@@ -53,7 +53,29 @@ Bu dosya, BTÜ Kablosuz Ağlar (2026–2027) **AI / LLM Kullanım Politikası** 
 
 ---
 
-## Kayıt 3 — (Şablon — Sonraki Önemli Kullanım İçin)
+## Kayıt 3 — Linux Ortam Geçişi, `ns-3.48` Entegrasyonu ve Smoke-Test Doğrulaması
+
+- **Araç:** Antigravity (Gemini)
+- **Tarih:** 2026-12-05
+- **Amaç:** Windows'tan Ubuntu 24.04 Linux ortamına geçiş sonrası genel depo/ortam kontrollerini yapmak, mevcut `~/ns3/ns-3.48` kurulumunu P09 akışına bağlamak, canlı upstream commit SHA ve Linux LF hash kayıtlarını güncellemek ve `btu-calibrated-wifi.cc` üzerinde ilk gerçek `ns-3.48` derleme + smoke-test doğrulamasını gerçekleştirmek.
+- **Etkilenen dosya / analiz:**
+  - `code/run_p09.py` (`$NS3_ROOT` ve `~/ns3/ns-3.48` otomatik algılama eklendi)
+  - `upstream/starter-version.txt` (canlı upstream `main` commit `bafa42b6...`, Linux ortam bilgisi ve LF/CRLF SHA-256 kayıtları)
+  - `results/raw/p09_dry_run_plan.txt` (Linux yolları ve temiz UTF-8 LF çıktısıyla yenilendi)
+  - `README.md`, `docs/P09_ENVIRONMENT_SETUP.md`, `docs/P09_CHECKLIST.md`, `docs/P09_WORK_PLAN.md`
+- **AI ne önerdi?**
+  - Dondurulmuş starter dosyalarına dokunmadan `code/run_p09.py` içine `--ns3-root` varsayılan otomatik algılaması eklenmesi.
+  - `~/ns3/ns-3.48` altında `scratch/btu-calibrated-wifi` derlenip sentetik demo kalibrasyonla yalnız `/tmp/p09_smoke_test.csv` üzerine 1 koşuluk smoke-test yapılıp `scripts/validate_results.py` ile doğrulanması ve geçici dosyanın temizlenmesi (core `results/raw/` kirletilmeden).
+- **Nasıl doğruladık?**
+  - `git ls-remote` ile `https://github.com/ifs5/btu-wireless-calibrated-ns3` canlı HEAD commit'i (`bafa42b6afea29bb14fc11b501900e02f63d7a28`) alındı.
+  - `~/ns3/ns-3.48` üzerinde `ns3.48-btu-calibrated-wifi-default` derlendi ve `b5p0-d5-P0` (`run=1`) smoke-test koşusu `validate_results.py` ile (`PASS: 1 satır`) doğrulandı.
+  - `python3 analysis/verify_p09_pipeline.py` çalıştırılarak tüm pipeline ve katalog bütünlüğü (`PASS`) teyit edildi.
+- **İnsan tarafından yapılan değişiklik / karar:**
+  - Değişiklikler Linux çalışma ortamında doğrulandı; resmî `class_calibration_v1.json` yayımlandığında gerçek Hafta 7 baseline checkpoint ve 40 core koşusu bu ortamdan yürütülecektir.
+
+---
+
+## Kayıt 4 — (Şablon — Sonraki Önemli Kullanım İçin)
 
 - **Araç:**
 - **Tarih:**

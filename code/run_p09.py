@@ -31,6 +31,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import shutil
 import subprocess
 import sys
@@ -74,6 +75,21 @@ def is_synthetic_demo_calibration(cal_path: Path, cal: dict) -> bool:
     )
 
 
+def default_ns3_root() -> Path | None:
+    env_val = os.environ.get("NS3_ROOT")
+    if env_val:
+        return Path(env_val).expanduser()
+    candidates = [
+        Path.home() / "ns3" / "ns-3.48",
+        Path.home() / "ns3-workspace" / "ns-allinone-3.48" / "ns-3.48",
+        Path.home() / "ns-allinone-3.48" / "ns-3.48",
+    ]
+    for p in candidates:
+        if (p / "ns3").exists():
+            return p
+    return None
+
+
 def default_calibration(repo: Path) -> Path:
     candidates = [
         repo / "calibration" / "outputs" / "class_calibration_v1.json",
@@ -89,7 +105,12 @@ def main() -> int:
     repo_default = Path(__file__).resolve().parents[1]
     ap = argparse.ArgumentParser(description="P09 frozen matrix runner (ns-3.48)")
     ap.add_argument("--repo-root", type=Path, default=repo_default)
-    ap.add_argument("--ns3-root", type=Path, required=True)
+    ap.add_argument(
+        "--ns3-root",
+        type=Path,
+        default=None,
+        help="ns-3.48 kök dizini (belirtilmezse $NS3_ROOT veya ~/ns3/ns-3.48 otomatik bulunur).",
+    )
     ap.add_argument("--matrix", type=Path, default=None)
     ap.add_argument("--calibration", type=Path, default=None)
     ap.add_argument("--output", type=Path, default=None)
@@ -114,7 +135,13 @@ def main() -> int:
     args = ap.parse_args()
 
     repo = args.repo_root.resolve()
-    ns3 = args.ns3_root.resolve()
+    ns3_candidate = args.ns3_root.expanduser() if args.ns3_root else default_ns3_root()
+    if ns3_candidate is None:
+        raise SystemExit(
+            "HATA: ns-3.48 dizini bulunamadı. --ns3-root /path/to/ns-3.48 verin "
+            "veya NS3_ROOT ortam değişkenini ayarlayın."
+        )
+    ns3 = ns3_candidate.resolve()
     matrix_path = (args.matrix or (repo / "projects" / "P09" / "matrix.json")).resolve()
     matrix = json.loads(matrix_path.read_text(encoding="utf-8"))
 

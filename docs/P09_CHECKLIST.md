@@ -8,7 +8,7 @@
 ## 1. İlk Checkpoint İçin Zorunlu Kanıtlar (Şartname §15)
 
 - [ ] GitHub deposunun **Private** olduğu ve hem Reşit hem Esma'nın (gerektiğinde eğitmenin) erişimi doğrulandı.
-- [x] `upstream/starter-version.txt` oluşturuldu *(engelsiz ağdan `ifs5/btu-wireless-calibrated-ns3` son tag/SHA kontrol edilip güncellenecek)*.
+- [x] `upstream/starter-version.txt` oluşturuldu ve canlı upstream HEAD SHA (`bafa42b6...`) + Linux LF SHA-256 hash'leri işlendi.
 - [x] Week 3 `L03` ölçüm denetimi (`data/raw/L03_lab03_audit.md`) hazırlandı.
 - [ ] Eski `L03` grubunun ham satır-bazlı CSV ölçüm dosyası bulunup `data/raw/` içine eklendi *(Görev: Esma Öztürk)*.
 - [x] Atanan `P09` `projects/P09/matrix.json` dosyasının 40 koşuluk `--dry-run` çıktısı (`results/raw/p09_dry_run_plan.txt`) üretildi.
@@ -23,7 +23,7 @@
 | Hafta | Hedef / Milestone | Somut Kanıt | Durum |
 |---|---|---|---|
 | 5 | Öneri formu teslimi ve L03 kaynak bildirimi | Teslim edilen tercih formu | Tamamlandı |
-| 6 | P09 atama onayı; repo düzeni; `class_calibration_v1` bekleme; ns-3.48 kurulum ve dry-run | `p09_dry_run_plan.txt`, ns-3.48 smoke-test | Devam ediyor |
+| 6 | P09 atama onayı; repo düzeni; `class_calibration_v1` bekleme; ns-3.48 kurulum ve dry-run | `p09_dry_run_plan.txt`, `~/ns3/ns-3.48` smoke-test PASS | Tamamlandı (kalibrasyon bekleniyor) |
 | 7 | Calibration checkpoint: en az bir `P0` ve bir `P1` baseline koşusu + ilk kontrol grafiği | `results/raw/P09_baseline_checkpoint.csv` | Bekliyor |
 | 8 | Pilot deney: bir core senaryonun 5 tekrarı (`runs=1..5`) | `results/raw/P09_pilot.csv` + ilk yorum | Bekliyor |
 | 9–10 | Ana deney kampanyası: 40 frozen core koşusunun tamamı (`8 senaryo × 5 run`) | `results/raw/P09_raw.csv` + düzenli commit geçmişi | Bekliyor |
