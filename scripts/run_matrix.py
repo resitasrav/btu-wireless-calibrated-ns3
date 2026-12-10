@@ -9,6 +9,37 @@ import argparse,json,math,shutil,subprocess
 from pathlib import Path
 C=299_792_458.0
 def friis(freq_ghz): return 20*math.log10(4*math.pi*(freq_ghz*1e9)/C)
+def validate_class_calibration(cal):
+    status = cal.get("calibration_status")
+    if status != "approved":
+        raise SystemExit(
+            f"Kalibrasyon onaylanmadı: durum={status!r}. "
+            "Sınıf onayı bekleniyor."
+        )
+
+    valid_groups = cal.get("valid_groups", [])
+    minimum = cal.get("minimum_comparable_groups", 4)
+
+    if (
+        not isinstance(minimum, int)
+        or isinstance(minimum, bool)
+        or minimum < 1
+    ):
+        raise SystemExit("Minimum geçerli ölçüm grubu sayısı hatalı.")
+
+    if (
+        not isinstance(valid_groups, list)
+        or any(not isinstance(group, str) or not group.strip()
+               for group in valid_groups)
+    ):
+        raise SystemExit("Geçerli ölçüm grubu listesi hatalı.")
+
+    unique_groups = set(valid_groups)
+    if len(unique_groups) < minimum:
+        raise SystemExit(
+            f"Yetersiz geçerli ölçüm grubu: {len(unique_groups)}/{minimum}."
+        )
+
 def resolve(value,cal):
     if not isinstance(value,str) or not value.startswith('$'): return value
     m={'$N_TEXTBOOK':cal.get('n_textbook',2.0),'$N_MEDIAN':cal.get('n_median'),
@@ -42,6 +73,8 @@ def main():
             'n_q1': cal.get('p2_n'),
             'n_q3': cal.get('p3_n')
         }
+
+    validate_class_calibration(cal)
 
     # Kalibrasyon eksikse çıktı dosyalarına dokunmadan dur.
     for value in matrix.get('base_args', {}).values():

@@ -37,6 +37,9 @@ class TestP09RunnerCalibration(unittest.TestCase):
 
     def test_missing_p1_stops_runner(self):
         calibration = {
+            "calibration_status": "approved",
+            "valid_groups": ["G01", "G02", "G03", "G04"],
+            "minimum_comparable_groups": 4,
             "p0_n": 2.0,
             "p1_n": None,
             "p2_n": None,
@@ -48,8 +51,43 @@ class TestP09RunnerCalibration(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Kalibrasyon bekleniyor", result.stderr)
 
+
+    def test_pending_calibration_stops_runner(self):
+        calibration = {
+            "calibration_status": "pending_class_measurements",
+            "valid_groups": ["G01", "G02", "G03", "G04"],
+            "minimum_comparable_groups": 4,
+            "p0_n": 2.0,
+            "p1_n": 2.1,
+            "p2_n": 2.0,
+            "p3_n": 2.2
+        }
+
+        result = self.run_runner(calibration)
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Kalibrasyon onaylanmadı", result.stderr)
+
+    def test_fewer_than_four_groups_stops_runner(self):
+        calibration = {
+            "calibration_status": "approved",
+            "valid_groups": ["G01", "G02", "G03"],
+            "minimum_comparable_groups": 4,
+            "p0_n": 2.0,
+            "p1_n": 2.1,
+            "p2_n": 2.0,
+            "p3_n": 2.2
+        }
+
+        result = self.run_runner(calibration)
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Yetersiz geçerli ölçüm grubu", result.stderr)
     def test_valid_p1_allows_dry_run(self):
         calibration = {
+            "calibration_status": "approved",
+            "valid_groups": ["G01", "G02", "G03", "G04"],
+            "minimum_comparable_groups": 4,
             "p0_n": 2.0,
             "p1_n": 2.1,
             "p2_n": 2.0,
