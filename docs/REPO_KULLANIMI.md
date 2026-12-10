@@ -57,7 +57,14 @@ Core matrix üzerinde değişiklik yapmak gerekiyorsa önce eğitmen onayı alı
 
 ## 5. Calibration dosyasını değiştirmeyin
 
-Sınıf için yayınlanan `calibration/outputs/calibrated-channel.json` ortak girdidir. Grup kendi istediği `n` değerini P1 olarak kullanmamalıdır. Farklı `n` denemeleri P2/P3 sensitivity veya açıkça etiketli exploratory run olmalıdır.
+Tüm projeler için varsayılan ortak girdi `calibration/class_calibration_v1.json` dosyasıdır.
+
+- P0, sabit referans olarak `p0_n` değerini (n=2) kullanır.
+- P1, sınıf tarafından onaylanacak `p1_n` medyan değerini kullanır.
+- P05 ayrıca sınıf tarafından onaylanacak `p2_n` (Q1) ve `p3_n` (Q3) değerlerini kullanır.
+- Sınıf kalibrasyonunda gerekli değerler henüz yayımlanmamışsa ana deneyler çalıştırılmamalıdır. Runner eksik parametrelerde durur.
+- Pilot ölçümler veya grupların kendi hesapladığı n değerleri, sınıf onayı olmadan P1 olarak kullanılmamalıdır.
+- Yazılım testlerinde kullanılan geçici kalibrasyon değerleri gerçek ölçüm olarak raporlanmamalıdır.
 
 ## 6. Tipik komut akışı
 
