@@ -56,6 +56,7 @@ def main():
     ap.add_argument('--repo-root',type=Path,default=Path(__file__).resolve().parents[1])
     ap.add_argument('--ns3-root',type=Path,required=True); ap.add_argument('--matrix',type=Path,required=True)
     ap.add_argument('--calibration',type=Path,default=None); ap.add_argument('--output',type=Path,default=None)
+    ap.add_argument('--seed', type=int, default=20261005)
     ap.add_argument('--dry-run',action='store_true'); args=ap.parse_args()
     repo=args.repo_root.resolve(); ns3=args.ns3_root.resolve(); matrix=json.loads(args.matrix.read_text())
     if args.calibration:
@@ -90,7 +91,8 @@ def main():
     target=ns3/'scratch'/source.name; output=(args.output or repo/'results'/f"{matrix['project_id']}_raw.csv").resolve()
     if not args.dry_run:
         output.parent.mkdir(parents=True,exist_ok=True)
-        if output.exists(): output.unlink()
+        if output.exists():
+            raise SystemExit(f'Çıktı dosyası zaten mevcut; üzerine yazılmadı: {output}')
     print(f'Kaynak: {source}'); print(f'ns-3: {ns3}'); print(f'Çıktı: {output}')
     if not args.dry_run:
         shutil.copy2(source,target); subprocess.run(['./ns3','build',f'scratch/{source.stem}'],cwd=ns3,check=True)
@@ -98,7 +100,7 @@ def main():
     for case in matrix['cases']:
         merged=dict(matrix.get('base_args',{})); merged.update(case.get('args',{}))
         merged={k:resolve(v,cal) for k,v in merged.items()}
-        merged['projectId']=matrix['project_id']; merged['scenarioId']=case['scenario_id']; merged['outputCsv']=str(output)
+        merged['projectId']=matrix['project_id']; merged['scenarioId']=case['scenario_id']; merged['outputCsv']=str(output); merged['seed']=args.seed
         for run in matrix['runs']:
             done+=1; this=dict(merged); this['run']=run
             argstr=' '.join(f'--{k}={cli_value(v)}' for k,v in this.items())

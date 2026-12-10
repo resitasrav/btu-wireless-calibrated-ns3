@@ -5,8 +5,8 @@ Dondurulmuş starter dosyalarını (`ns3/btu-calibrated-wifi.cc` ve
 `projects/P09/matrix.json`) doğrudan kullanır; ek olarak:
   - Hafta 7/8 checkpoint'leri için `--scenarios` ve `--runs` alt küme filtresi
     sunar (ayrı `--output` zorunlu kılarak frozen core CSV'yi korur).
-  - Starter içindeki sentetik demo kalibrasyonla yanlışlıkla gerçek core koşu
-    yapılmasını engeller (`class_calibration_v1` gelene kadar uyarır).
+  - Yalnızca en az dört geçerli ölçüm grubu içeren ve sınıf tarafından
+    onaylanmış resmi kalibrasyonla çalışır; pilot kalibrasyonu kabul etmez.
 
 Örnekler:
   # 1) Tüm 40 core koşuyu dry-run ile kontrol et:
@@ -44,35 +44,80 @@ def friis(freq_ghz: float) -> float:
     return 20.0 * math.log10(4.0 * math.pi * (freq_ghz * 1e9) / C)
 
 
+
+def validate_class_calibration(cal: dict):
+    status = cal.get("calibration_status")
+    if status != "approved":
+        raise SystemExit(
+            f"Kalibrasyon onaylanmadı: durum={status!r}. "
+            "Sınıf onayı bekleniyor."
+        )
+
+    valid_groups = cal.get("valid_groups", [])
+    minimum = cal.get("minimum_comparable_groups", 4)
+
+    if (
+        not isinstance(minimum, int)
+        or isinstance(minimum, bool)
+        or minimum < 1
+    ):
+        raise SystemExit("Minimum geçerli ölçüm grubu sayısı hatalı.")
+
+    if (
+        not isinstance(valid_groups, list)
+        or any(not isinstance(group, str) or not group.strip()
+               for group in valid_groups)
+    ):
+        raise SystemExit("Geçerli ölçüm grubu listesi hatalı.")
+
+    unique_groups = set(valid_groups)
+    if len(unique_groups) < minimum:
+        raise SystemExit(
+            f"Yetersiz geçerli ölçüm grubu: {len(unique_groups)}/{minimum}."
+        )
+
+    required_values = ("p0_n", "p1_n")
+    for key in required_values:
+        value = cal.get(key)
+        if (
+            not isinstance(value, (int, float))
+            or isinstance(value, bool)
+            or not math.isfinite(value)
+            or value <= 0
+        ):
+            raise SystemExit(
+                f"Kalibrasyon bekleniyor: {key} eksik veya geçersiz "
+                "(pozitif ve sonlu bir sayı olmalı)."
+            )
+
 def resolve(value, cal: dict):
     if not isinstance(value, str) or not value.startswith("$"):
         return value
+
     mapping = {
-        "$N_TEXTBOOK": cal.get("n_textbook", 2.0),
-        "$N_MEDIAN": cal["n_median"],
-        "$N_Q1": cal["n_q1"],
-        "$N_Q3": cal["n_q3"],
-        "$REF_LOSS": cal["reference_loss_db"],
+        "$N_TEXTBOOK": cal.get("n_textbook", cal.get("p0_n", 2.0)),
+        "$N_MEDIAN": cal.get("n_median", cal.get("p1_n")),
+        "$N_Q1": cal.get("n_q1", cal.get("p2_n")),
+        "$N_Q3": cal.get("n_q3", cal.get("p3_n")),
+        "$REF_LOSS": cal.get("reference_loss_db"),
         "$FRIIS_2_4": friis(2.4),
         "$FRIIS_5": friis(5.0),
         "$FRIIS_6": friis(6.0),
     }
+
     if value not in mapping:
         raise KeyError(f"Unknown placeholder {value}")
+
+    if mapping[value] is None:
+        raise SystemExit(
+            f"Kalibrasyon bekleniyor: {value} henüz sınıf tarafından onaylanmadı."
+        )
+
     return mapping[value]
 
 
 def cli_value(v) -> str:
     return "1" if v is True else "0" if v is False else str(v)
-
-
-def is_synthetic_demo_calibration(cal_path: Path, cal: dict) -> bool:
-    if "demo" in cal_path.name.lower() or "synthetic" in cal_path.name.lower():
-        return True
-    return (
-        cal.get("unit_count") == 2
-        and abs(float(cal.get("n_median", 0.0)) - 2.09485) < 1e-5
-    )
 
 
 def default_ns3_root() -> Path | None:
@@ -91,14 +136,7 @@ def default_ns3_root() -> Path | None:
 
 
 def default_calibration(repo: Path) -> Path:
-    candidates = [
-        repo / "calibration" / "outputs" / "class_calibration_v1.json",
-        repo / "calibration" / "outputs" / "calibrated-channel.json",
-    ]
-    for p in candidates:
-        if p.exists():
-            return p
-    return candidates[-1]
+    return repo / "calibration" / "outputs" / "class_calibration_v1.json"
 
 
 def main() -> int:
@@ -114,22 +152,18 @@ def main() -> int:
     ap.add_argument("--matrix", type=Path, default=None)
     ap.add_argument("--calibration", type=Path, default=None)
     ap.add_argument("--output", type=Path, default=None)
+    ap.add_argument("--seed", type=int, default=20261005)
     ap.add_argument(
         "--scenarios",
         type=str,
         default=None,
-        help="Virgülle ayrılmış scenario_id filtresi (yalnız checkpoint/pilot; --output zorunlu).",
+        help="Virgülle ayrılmış scenario_id filtresi (checkpoint için; --output zorunlu).",
     )
     ap.add_argument(
         "--runs",
         type=str,
         default=None,
         help="Virgülle ayrılmış run numarası filtresi (ör. 1; --output zorunlu).",
-    )
-    ap.add_argument(
-        "--allow-demo-calibration",
-        action="store_true",
-        help="Sentetik demo kalibrasyonla gerçek smoke-test koşusuna açık izin verir.",
     )
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
@@ -147,8 +181,19 @@ def main() -> int:
 
     cal_path = (args.calibration or default_calibration(repo)).resolve()
     if not cal_path.exists():
-        raise SystemExit(f"Kalibrasyon dosyası bulunamadı: {cal_path}")
+        raise SystemExit(
+            f"Resmi sınıf kalibrasyonu bulunamadı: {cal_path}. "
+            "Pilot kalibrasyon gerçek deneylerde kullanılamaz."
+        )
     cal = json.loads(cal_path.read_text(encoding="utf-8"))
+
+    validate_class_calibration(cal)
+
+    cal = {
+        **cal,
+        "n_textbook": cal["p0_n"],
+        "n_median": cal["p1_n"],
+    }
 
     is_subset = bool(args.scenarios or args.runs)
     if is_subset and args.output is None and not args.dry_run:
@@ -156,19 +201,6 @@ def main() -> int:
             "HATA: --scenarios veya --runs alt kümesi çalıştırırken frozen core CSV'yi "
             "korumak için --output ile ayrı dosya adı belirtin (ör. results/raw/P09_pilot.csv)."
         )
-
-    if is_synthetic_demo_calibration(cal_path, cal):
-        print(
-            "[UYARI] Starter içindeki sentetik demo kalibrasyon kullanılıyor "
-            f"({cal_path.name}, n_median={cal.get('n_median')}). "
-            "Gerçek core sonuçlar için eğitmenin yayımladığı class_calibration_v1 gereklidir!",
-            file=sys.stderr,
-        )
-        if not args.dry_run and not args.allow_demo_calibration:
-            raise SystemExit(
-                "Durduruldu: Demo kalibrasyonla gerçek koşu için --allow-demo-calibration "
-                "bayrağını verin veya resmi class_calibration_v1 dosyasını --calibration ile belirtin."
-            )
 
     source = repo / "ns3" / matrix["source"]
     if not source.exists():
@@ -178,7 +210,9 @@ def main() -> int:
     output = (args.output or default_out).resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
     if not args.dry_run and output.exists():
-        output.unlink()
+        raise SystemExit(
+            f"Çıktı dosyası zaten mevcut; üzerine yazılmadı: {output}"
+        )
 
     cases = matrix["cases"]
     if args.scenarios:
@@ -218,6 +252,7 @@ def main() -> int:
         merged["projectId"] = matrix["project_id"]
         merged["scenarioId"] = case["scenario_id"]
         merged["outputCsv"] = str(output)
+        merged["seed"] = args.seed
         for run in runs:
             done += 1
             this = dict(merged)
