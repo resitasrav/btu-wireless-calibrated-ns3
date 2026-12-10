@@ -63,6 +63,9 @@ Tüm projeler için varsayılan ortak girdi `calibration/class_calibration_v1.js
 - P1, sınıf tarafından onaylanacak `p1_n` medyan değerini kullanır.
 - P05 ayrıca sınıf tarafından onaylanacak `p2_n` (Q1) ve `p3_n` (Q3) değerlerini kullanır.
 - Sınıf kalibrasyonunda gerekli değerler henüz yayımlanmamışsa ana deneyler çalıştırılmamalıdır. Runner eksik parametrelerde durur.
+- Ana deneylerin çalıştırılması için `calibration_status` alanı `approved` olmalıdır.
+- `valid_groups` listesinde en az `minimum_comparable_groups` kadar farklı ve geçerli grup kimliği bulunmalıdır. Varsayılan alt sınır 4'tür.
+- Kalibrasyon onaylanmamışsa, grup sayısı yetersizse veya grup listesi hatalıysa runner deneyleri başlatmadan durur.
 - Pilot ölçümler veya grupların kendi hesapladığı n değerleri, sınıf onayı olmadan P1 olarak kullanılmamalıdır.
 - Yazılım testlerinde kullanılan geçici kalibrasyon değerleri gerçek ölçüm olarak raporlanmamalıdır.
 
