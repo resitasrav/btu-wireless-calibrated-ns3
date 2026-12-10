@@ -52,8 +52,20 @@ def main() -> int:
         groups=defaultdict(list); meta=defaultdict(lambda: defaultdict(set))
         for row in reader:
             try:
-                band=float(row.get("band_ghz") or args.band_ghz)
-                if abs(band-args.band_ghz)>0.2: continue
+                band_text = (row.get("band_ghz") or "").strip()
+                if not band_text:
+                    raise SystemExit("HATA: CSV band_ghz alani bos.")
+
+                try:
+                    band = float(band_text)
+                except ValueError:
+                    raise SystemExit(f"HATA: Gecersiz band_ghz degeri: {band_text}")
+
+                if band not in (2.4, 5.0):
+                    raise SystemExit(f"HATA: Gecersiz bant: {band} GHz.")
+
+                if abs(band - args.band_ghz) > 0.2:
+                    raise SystemExit(f"HATA: Bant uyusmazligi. CSV: {band} GHz, Secilen: {args.band_ghz} GHz.")
                 d=float(row["distance_m"]); rssi=float(row["rssi_dbm"])
             except (TypeError,ValueError): continue
             if d<=0: continue
