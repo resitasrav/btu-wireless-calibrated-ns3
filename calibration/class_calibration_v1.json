@@ -1,0 +1,42 @@
+{
+  "version": "class_calibration_v1",
+  "calibration_status": "pending_class_measurements",
+  "p0_n": 2.0,
+  "p1_n": null,
+  "p2_n": null,
+  "p3_n": null,
+  "source": "3. hafta LOS RSSI–mesafe ölçümleri veya onaylı ortak tekrar ölçümü",
+  "valid_groups": [],
+  "minimum_comparable_groups": 4,
+  "models": {
+    "P0": "Sabit referans",
+    "P1": "Sınıf medyanı",
+    "P2": "Q1 (QUARTILE.INC)",
+    "P3": "Q3 (QUARTILE.INC)"
+  },
+  "pilot_measurement": {
+    "group_id": "Grup 1",
+    "source_file": "Week02_RSSI_Measurements_Template.csv",
+    "band_ghz": 5,
+    "channel": 149,
+    "distances_m": [
+      1.0,
+      2.0,
+      4.0,
+      8.0,
+      12.0
+    ],
+    "repeats_per_distance": 5,
+    "mean_rssi_dbm": [
+      -55.6,
+      -57.6,
+      -64.8,
+      -69.0,
+      -72.8
+    ],
+    "r_squared": 0.975699,
+    "n": 1.65088555,
+    "method": "Her mesafenin ortalama RSSI (dBm) değeri, log10(mesafe/1 m) üzerine sabit terimli en küçük kareler regresyonuyla uyduruldu. n = -eğim / 10."
+  },
+  "usage": "Ortak kalibrasyon taslağı. Sınıf parametreleri onay bekliyor. P05 dört modeli, diğer projeler ana koşularda P0 ve P1'i kullanır."
+}
