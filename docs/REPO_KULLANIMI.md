@@ -57,7 +57,9 @@ Core matrix üzerinde değişiklik yapmak gerekiyorsa önce eğitmen onayı alı
 
 ## 5. Calibration dosyasını değiştirmeyin
 
-Tüm projeler için varsayılan ortak girdi `calibration/class_calibration_v1.json` dosyasıdır.
+Genel matrix çalıştırıcısında varsayılan ortak girdi `calibration/class_calibration_v1.json` dosyasıdır.
+
+P09 özel çalıştırıcısı `code/run_p09.py` için varsayılan dosya yolu `calibration/outputs/class_calibration_v1.json` şeklindedir. İki çalıştırıcı farklı varsayılan yollar kullanır. Komut satırında `--calibration` parametresi verilerek dosya yolu açıkça belirtilebilir. Kullanılan dosyanın resmî ve onaylı sınıf kalibrasyonu olduğu doğrulanmalıdır.
 
 - P0, sabit referans olarak `p0_n` değerini (n=2) kullanır.
 - P1, sınıf tarafından onaylanacak `p1_n` medyan değerini kullanır.
@@ -68,6 +70,9 @@ Tüm projeler için varsayılan ortak girdi `calibration/class_calibration_v1.js
 - Kalibrasyon onaylanmamışsa, grup sayısı yetersizse veya grup listesi hatalıysa runner deneyleri başlatmadan durur.
 - Pilot ölçümler veya grupların kendi hesapladığı n değerleri, sınıf onayı olmadan P1 olarak kullanılmamalıdır.
 - Yazılım testlerinde kullanılan geçici kalibrasyon değerleri gerçek ölçüm olarak raporlanmamalıdır.
+- P09 gerçek deneyleri için sabit RNG seed değeri `20261005` olarak belirlenmiştir. Gerekirse `--seed` parametresiyle açıkça verilebilir.
+- P09 core planı 8 senaryo ve 5 tekrar olmak üzere toplam 40 koşudan oluşur.
+- Mevcut sonuç CSV dosyalarının üzerine yazılmaz. Yeni çalışmalar için ayrı çıktı dosyası kullanılmalıdır.
 
 ## 6. Tipik komut akışı
 

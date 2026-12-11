@@ -35,7 +35,7 @@
 
 - **Week 3 kesim noktası `A` (dBm) ≠ ns-3 `ReferenceLoss` (dB):** Core akışta `ReferenceDistance = 1 m` ve `ReferenceLoss = ilgili frekansta 1 m Friis kaybı` kullanılır; ölçümden taşınan temel parametre `n` değeridir.
 - **Ortak `n` Varsayımı:** 5 GHz ölçümlerinden gelen sınıf medyan `n` değerinin 2.4 GHz'de kullanılması yalnızca **ortak geometri altında kontrollü senaryo varsayımıdır**; *"2.4 GHz ayrıca ölçülerek kalibre edildi"* şeklinde raporlanamaz.
-- **Kalibrasyon Durumu:** `calibration/outputs/calibrated-channel.json` starter içindeki **sentetik demo** dosyasıdır. Eğitmen resmi `class_calibration_v1` dosyasını yayımladığında `calibration/outputs/class_calibration_v1.json` olarak eklenip tüm core koşular bu dosya ile yürütülecektir.
+- **Kalibrasyon Durumu:** `calibration/outputs/calibrated-channel.json` pilot/sentetik demo dosyasıdır; gerçek deneylerde kullanılmaz. Eğitmenin yayımlayacağı resmî dosya `calibration/outputs/class_calibration_v1.json` konumunda bulunmalıdır. Gerçek deneyler için `calibration_status` değeri `approved`, en az 4 farklı geçerli grup ve geçerli `p0_n` ile `p1_n` değerleri zorunludur. Onaylı dosya henüz yayımlanmadığı için gerçek core koşuları beklemededir.
 
 ---
 
@@ -47,7 +47,7 @@ btu-wireless-calibrated-ns3/
 ├── AI_USAGE.md                        # Zorunlu AI/LLM şeffaflık ve doğrulama kaydı
 ├── upstream/starter-version.txt       # Starter sürüm, ns-3.48 ve SHA-256 kayıtları
 ├── ns3/btu-calibrated-wifi.cc         # Dondurulmuş ortak ns-3.48 starter C++ kodu
-├── code/run_p09.py                    # P09 güvenli çalıştırma aracı (checkpoint + demo koruması)
+├── code/run_p09.py                    # P09 güvenli çalıştırma aracı (checkpoint + resmî kalibrasyon doğrulaması)
 ├── scripts/                           # Starter scriptleri (run_matrix, validate, aggregate, estimate)
 ├── projects/P09/                      # Dondurulmuş P09 matrix.json ve starter README
 ├── config/p09_project_card.md         # P09 proje kartı ve parametre özeti
@@ -77,7 +77,12 @@ python3 analysis/verify_p09_pipeline.py
 python3 code/run_p09.py --dry-run
 ```
 
+**Önemli:** `--dry-run` dâhil `code/run_p09.py` kullanımları resmî kalibrasyon dosyasının bulunmasını ve doğrulamadan geçmesini gerektirir. Onaylanmamış veya eksik kalibrasyonla deney başlatılmaz.
+
 *(Not: `code/run_p09.py`, `--ns3-root` verilmediğinde `$NS3_ROOT` ortam değişkenini veya `~/ns3/ns-3.48` dizinini otomatik algılar.)*
+
+P09 için sabit RNG seed değeri `20261005`'tir. Core deney planı 8 senaryo × 5 bağımsız run olmak üzere 40 koşudan oluşur. Mevcut sonuç CSV dosyasının üzerine yazılmaz; yeni koşular için ayrı çıktı dosyası kullanılmalıdır.
+
 
 ### 4.2. Hafta 7 Baseline Checkpoint (P0 vs P1)
 

@@ -7,6 +7,16 @@
 
 > **Temel Kural:** Her iki ekip üyesinin de depoda düzenli commit geçmişi bulunmalı, final raporu birlikte gözden geçirilmeli ve Hafta 14 sözlü savunmasında (Q&A) tüm temel kavramlar iki üye tarafından da savunulabilmelidir.
 
+## Deneylerin Başlatılma Koşulları
+
+- P09 gerçek simülasyonları, eğitmen tarafından yayımlanan resmî sınıf kalibrasyonu onaylanmadan başlatılmamalıdır.
+- Kullanılacak dosya `calibration/outputs/class_calibration_v1.json` olmalıdır.
+- Kalibrasyon dosyasında `calibration_status` değeri `approved` olmalı ve en az 4 farklı geçerli grup bulunmalıdır.
+- `p0_n` ve `p1_n` değerleri geçerli olmalıdır. Pilot veya sentetik veriler resmî kalibrasyon yerine kullanılmamalıdır.
+- P09 deneylerinde sabit RNG seed değeri `20261005` olarak kullanılacaktır.
+- Core deney planı 8 senaryo × 5 bağımsız run olmak üzere toplam 40 koşudur. Opsiyonel 2.4 GHz uzantısı ancak bu 40 koşu tamamlanıp doğrulandıktan sonra yürütülebilir.
+
+
 ---
 
 ## 1. Reşit ASRAV — Görev Listesi
