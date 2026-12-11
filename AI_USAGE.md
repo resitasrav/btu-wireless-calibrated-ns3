@@ -75,7 +75,28 @@ Bu dosya, BTÜ Kablosuz Ağlar (2026–2027) **AI / LLM Kullanım Politikası** 
 
 ---
 
-## Kayıt 4 — (Şablon — Sonraki Önemli Kullanım İçin)
+## Kayıt 4 — Geçici Pilot Çalıştırma Modu, 40 Koşuluk Pilot Kampanya ve Çizgi Trend Grafiği
+
+- **Araç:** Antigravity (Gemini)
+- **Tarih:** 2026-12-12
+- **Amaç:** Onaylı `p1_n` beklenirken Yusuf Kayıpmaz'ın paylaştığı `calibration/class_calibration_v1.json` dosyasındaki `pilot_measurement.n = 1.65088555` (Grup 1) değeriyle resmî core çıktısına dokunmadan 40 pilot koşusunu çalıştırmak, `verify_p09_pipeline.py` uyumluluğunu geri kazanmak ve `fig5_p09_line_trends.png` çizgi trend grafiğini eklemek.
+- **Etkilenen dosya / analiz:**
+  - `code/run_p09.py` (ayrı `--output` zorunlu kılan `--use-pilot-measurement` bayrağı eklendi; varsayılan sıkı güvenlik korunmuştur)
+  - `analysis/verify_p09_pipeline.py` (dry-run kontrolü geçici onaylı test JSON'uyla güncellendi)
+  - `analysis/plot_p09_results.py` (dinamik `n` etiketi, üst boşluk düzeltmesi ve `fig5_p09_line_trends.png` çizgi trend grafiği eklendi)
+  - `results/raw/P09_pilot_baseline_checkpoint.csv`, `results/raw/P09_pilot_raw.csv`, `results/summary/P09_pilot_summary.csv`, `figures/pilot/fig1..5.png`
+- **AI ne önerdi?**
+  - `calibration/class_calibration_v1.json` dosyasına dokunulmadan ve Esma Öztürk'ün 17 güvenlik testi bozulmadan açıkça etiketli `--use-pilot-measurement` pilot modu eklenmesi.
+  - Link bütçesi (`Prx dBm`) + yakınlaştırılmış Throughput, PDR ve Gecikme çizgi trendlerini `%95 GA` ile birlikte gösteren 2×2 `fig5_p09_line_trends.png` grafiğinin eklenmesi.
+- **Nasıl doğruladık?**
+  - `python3 analysis/verify_p09_pipeline.py` (`PASS`) ve `python3 -m unittest discover -s tests -p "test_*.py" -v` (`17/17 OK`) çalıştırıldı.
+  - Gerçek `ns-3.48` ile 40 pilot koşu (`results/raw/P09_pilot_raw.csv`) yürütülüp `scripts/validate_results.py` (`PASS: 40 satır`), `scripts/aggregate_results.py` ve `analysis/plot_p09_results.py` ile doğrulandı; üretilen grafikler görsel olarak kontrol edildi.
+- **İnsan tarafından yapılan değişiklik / karar:**
+  - 40 pilot koşusu yerel Linux ortamında yürütüldü; eğitmen onaylı resmî `p1_n` değerini yayımladığında aynı boru hattıyla `results/raw/P09_raw.csv` ve final figürler yeniden üretilecektir.
+
+---
+
+## Kayıt 5 — (Şablon — Sonraki Önemli Kullanım İçin)
 
 - **Araç:**
 - **Tarih:**
