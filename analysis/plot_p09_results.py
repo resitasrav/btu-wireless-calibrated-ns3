@@ -8,6 +8,8 @@ grafiklerini üretir:
   3. fig3_delay_band_distance.png      : Ortalama Gecikme (ms) ± %95 GA
   4. fig4_p09_dashboard_coverage.png   : 2x2 kapsam özeti (Throughput, PDR,
                                          Delay, Jain Fairness & 5 m -> 15 m trend)
+  5. fig5_p09_line_trends.png          : 2x2 çizgi trend grafiği (Link Bütçesi
+                                         Prx, Throughput, PDR, Gecikme vs Mesafe)
 
 Kullanım:
   python3 analysis/plot_p09_results.py \
@@ -17,6 +19,7 @@ Kullanım:
 from __future__ import annotations
 
 import argparse
+import math
 from pathlib import Path
 
 import matplotlib
@@ -55,12 +58,37 @@ COLORS = {
     (5.0, "P1-calibrated"): "#fdae6b",
 }
 
-LABELS = {
-    (2.4, "P0-textbook"): "2.4 GHz — P0 (Textbook, n=2.0)",
-    (2.4, "P1-calibrated"): "2.4 GHz — P1 (Calibrated, median n)",
-    (5.0, "P0-textbook"): "5.0 GHz — P0 (Textbook, n=2.0)",
-    (5.0, "P1-calibrated"): "5.0 GHz — P1 (Calibrated, median n)",
+LINE_STYLES = {
+    (2.4, "P0-textbook"): ("-", "o"),
+    (2.4, "P1-calibrated"): ("--", "s"),
+    (5.0, "P0-textbook"): ("-", "o"),
+    (5.0, "P1-calibrated"): ("--", "s"),
 }
+
+C_LIGHT = 299_792_458.0
+
+
+def friis_1m_db(freq_ghz: float) -> float:
+    return 20.0 * math.log10(4.0 * math.pi * (freq_ghz * 1e9) / C_LIGHT)
+
+
+def build_labels(df: pd.DataFrame) -> dict[tuple[float, str], str]:
+    p0_n = 2.0
+    p1_n = None
+    if "path_loss_exponent" in df.columns:
+        p0_rows = df[df["model_label"] == "P0-textbook"]["path_loss_exponent"].dropna()
+        p1_rows = df[df["model_label"] == "P1-calibrated"]["path_loss_exponent"].dropna()
+        if not p0_rows.empty:
+            p0_n = float(p0_rows.iloc[0])
+        if not p1_rows.empty:
+            p1_n = float(p1_rows.iloc[0])
+    p1_tag = f"n={p1_n:.3f}" if p1_n is not None else "median n"
+    return {
+        (2.4, "P0-textbook"): f"2.4 GHz — P0 (Textbook, n={p0_n:.1f})",
+        (2.4, "P1-calibrated"): f"2.4 GHz — P1 (Calibrated, {p1_tag})",
+        (5.0, "P0-textbook"): f"5.0 GHz — P0 (Textbook, n={p0_n:.1f})",
+        (5.0, "P1-calibrated"): f"5.0 GHz — P1 (Calibrated, {p1_tag})",
+    }
 
 
 def load_summary(path: Path) -> pd.DataFrame:
@@ -75,6 +103,8 @@ def load_summary(path: Path) -> pd.DataFrame:
         raise SystemExit(f"Özet CSV içinde zorunlu sütunlar eksik: {sorted(missing)}")
     df["band_ghz"] = pd.to_numeric(df["band_ghz"])
     df["distance_m"] = pd.to_numeric(df["distance_m"])
+    if "path_loss_exponent" in df.columns:
+        df["path_loss_exponent"] = pd.to_numeric(df["path_loss_exponent"])
     return df
 
 
@@ -86,6 +116,7 @@ def plot_grouped_bar(
     title: str,
     ylim: tuple[float, float] | None = None,
 ) -> None:
+    labels = build_labels(df)
     distances = sorted(df["distance_m"].unique())
     series_order = [
         (2.4, "P0-textbook"),
@@ -95,6 +126,7 @@ def plot_grouped_bar(
     ]
     x = np.arange(len(distances), dtype=float)
     width = 0.18
+    max_top = 0.0
 
     for idx, (band, model) in enumerate(series_order):
         sub = df[(np.isclose(df["band_ghz"], band)) & (df["model_label"] == model)]
@@ -105,8 +137,11 @@ def plot_grouped_bar(
                 means.append(np.nan)
                 cis.append(0.0)
             else:
-                means.append(float(row[f"{metric}_mean"].iloc[0]))
-                cis.append(float(row[f"{metric}_ci95"].iloc[0]))
+                m_val = float(row[f"{metric}_mean"].iloc[0])
+                c_val = float(row[f"{metric}_ci95"].iloc[0])
+                means.append(m_val)
+                cis.append(c_val)
+                max_top = max(max_top, m_val + c_val)
         offset = (idx - 1.5) * width
         bars = ax.bar(
             x + offset,
@@ -114,16 +149,16 @@ def plot_grouped_bar(
             width,
             yerr=cis,
             capsize=4,
-            label=LABELS[(band, model)],
+            label=labels[(band, model)],
             color=COLORS[(band, model)],
             edgecolor="#222222",
             linewidth=0.6,
         )
-        for bar, val in zip(bars, means):
+        for bar, val, ci in zip(bars, means, cis):
             if not np.isnan(val):
                 ax.annotate(
                     f"{val:.2f}",
-                    xy=(bar.get_x() + bar.get_width() / 2.0, bar.get_height()),
+                    xy=(bar.get_x() + bar.get_width() / 2.0, bar.get_height() + ci),
                     xytext=(0, 4),
                     textcoords="offset points",
                     ha="center",
@@ -140,6 +175,8 @@ def plot_grouped_bar(
     ax.set_axisbelow(True)
     if ylim is not None:
         ax.set_ylim(*ylim)
+    elif max_top > 0:
+        ax.set_ylim(0, max_top * 1.15)
 
 
 def save_single_metric_figure(
@@ -214,6 +251,169 @@ def save_dashboard(df: pd.DataFrame, out_path: Path) -> None:
     plt.close(fig)
 
 
+def plot_metric_lines(
+    ax: plt.Axes,
+    df: pd.DataFrame,
+    metric: str,
+    ylabel: str,
+    title: str,
+) -> None:
+    labels = build_labels(df)
+    distances = sorted(df["distance_m"].unique())
+    series_order = [
+        (2.4, "P0-textbook"),
+        (2.4, "P1-calibrated"),
+        (5.0, "P0-textbook"),
+        (5.0, "P1-calibrated"),
+    ]
+    jitters = {
+        (2.4, "P0-textbook"): -0.15,
+        (2.4, "P1-calibrated"): -0.05,
+        (5.0, "P0-textbook"): 0.05,
+        (5.0, "P1-calibrated"): 0.15,
+    }
+    all_low, all_high = [], []
+    for band, model in series_order:
+        sub = df[(np.isclose(df["band_ghz"], band)) & (df["model_label"] == model)]
+        xs, ys, cis = [], [], []
+        for d in distances:
+            row = sub[np.isclose(sub["distance_m"], d)]
+            if not row.empty:
+                m_val = float(row[f"{metric}_mean"].iloc[0])
+                c_val = float(row[f"{metric}_ci95"].iloc[0])
+                xs.append(float(d) + jitters[(band, model)])
+                ys.append(m_val)
+                cis.append(c_val)
+                all_low.append(m_val - c_val)
+                all_high.append(m_val + c_val)
+        ls, mk = LINE_STYLES[(band, model)]
+        ax.errorbar(
+            xs,
+            ys,
+            yerr=cis,
+            label=labels[(band, model)],
+            color=COLORS[(band, model)],
+            linestyle=ls,
+            marker=mk,
+            markersize=6.5,
+            linewidth=2.0,
+            capsize=4,
+            markeredgecolor="#222222",
+            markeredgewidth=0.6,
+        )
+
+    ax.set_xticks(distances)
+    ax.set_xticklabels([f"{int(d) if float(d).is_integer() else d} m" for d in distances])
+    ax.set_xlim(min(distances) - 1.5, max(distances) + 1.5)
+    if all_low and all_high:
+        lo, hi = min(all_low), max(all_high)
+        span = max(hi - lo, 1e-4)
+        pad = span * 0.25
+        ax.set_ylim(lo - pad, hi + pad)
+    ax.set_xlabel("AP–İstemci Mesafesi (ring yarıçapı)")
+    ax.set_ylabel(ylabel)
+    ax.set_title(title, fontweight="bold")
+    ax.grid(True, linestyle="--", alpha=0.4)
+
+
+def plot_link_budget_lines(ax: plt.Axes, df: pd.DataFrame) -> None:
+    labels = build_labels(df)
+    distances = sorted(df["distance_m"].unique())
+    tx_power_dbm = (
+        float(pd.to_numeric(df["tx_power_dbm"]).iloc[0])
+        if "tx_power_dbm" in df.columns
+        else 18.0
+    )
+    d_curve = np.linspace(1.0, max(distances) + 2.0, 200)
+    series_order = [
+        (2.4, "P0-textbook"),
+        (2.4, "P1-calibrated"),
+        (5.0, "P0-textbook"),
+        (5.0, "P1-calibrated"),
+    ]
+    for band, model in series_order:
+        sub = df[(np.isclose(df["band_ghz"], band)) & (df["model_label"] == model)]
+        if sub.empty:
+            continue
+        n_val = float(sub["path_loss_exponent"].iloc[0])
+        ref_db = friis_1m_db(band)
+        prx_curve = tx_power_dbm - (ref_db + 10.0 * n_val * np.log10(d_curve))
+        prx_pts = [tx_power_dbm - (ref_db + 10.0 * n_val * math.log10(d)) for d in distances]
+        ls, mk = LINE_STYLES[(band, model)]
+        ax.plot(
+            d_curve,
+            prx_curve,
+            color=COLORS[(band, model)],
+            linestyle=ls,
+            linewidth=2.0,
+            label=labels[(band, model)],
+        )
+        ax.scatter(
+            distances,
+            prx_pts,
+            color=COLORS[(band, model)],
+            marker=mk,
+            s=46,
+            edgecolors="#222222",
+            linewidths=0.7,
+            zorder=5,
+        )
+
+    ax.set_xticks([1.0] + distances)
+    ax.set_xticklabels([f"{int(d) if float(d).is_integer() else d} m" for d in ([1.0] + distances)])
+    ax.set_xlabel("Mesafe d (m)")
+    ax.set_ylabel("Teorik Alınan Güç Prx (dBm)")
+    ax.set_title("A) Link Bütçesi — Log-Distance Alınan Güç Eğrisi", fontweight="bold")
+    ax.grid(True, linestyle="--", alpha=0.4)
+
+
+def save_line_trends(df: pd.DataFrame, out_path: Path) -> None:
+    fig, axes = plt.subplots(2, 2, figsize=(13.2, 9.2), dpi=300)
+    plot_link_budget_lines(axes[0, 0], df)
+    plot_metric_lines(
+        axes[0, 1],
+        df,
+        "aggregate_throughput_mbps",
+        "Aggregate Throughput (Mbps)",
+        "B) Toplam Throughput Trendi (Mean ± %95 GA, Yakınlaştırılmış)",
+    )
+    plot_metric_lines(
+        axes[1, 0],
+        df,
+        "pdr_pct",
+        "Packet Delivery Ratio (%)",
+        "C) PDR Trendi (Mean ± %95 GA, Yakınlaştırılmış)",
+    )
+    plot_metric_lines(
+        axes[1, 1],
+        df,
+        "mean_delay_ms",
+        "Ortalama Gecikme (ms)",
+        "D) Ortalama Gecikme Trendi (Mean ± %95 GA, Yakınlaştırılmış)",
+    )
+
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(
+        handles,
+        labels,
+        loc="upper center",
+        ncol=2,
+        frameon=True,
+        fontsize=9,
+        bbox_to_anchor=(0.5, 0.965),
+    )
+    fig.suptitle(
+        "P09: 2.4 GHz vs 5.0 GHz Çizgi Trend Analizi (ns-3.48, 802.11ax, 20 MHz, 10 STA)",
+        fontsize=12,
+        fontweight="bold",
+        y=0.995,
+    )
+    fig.text(0.5, 0.01, METHOD_FOOTNOTE, ha="center", fontsize=8, color="#444444")
+    fig.tight_layout(rect=(0, 0.03, 1, 0.91))
+    fig.savefig(out_path, dpi=300)
+    plt.close(fig)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="P09 sonuç grafiklerini üretir.")
     ap.add_argument(
@@ -276,6 +476,10 @@ def main() -> int:
     dash = args.out_dir / "fig4_p09_dashboard_coverage.png"
     save_dashboard(df, dash)
     print(f"Üretildi: {dash}")
+
+    lines_fig = args.out_dir / "fig5_p09_line_trends.png"
+    save_line_trends(df, lines_fig)
+    print(f"Üretildi: {lines_fig}")
     return 0
 
 

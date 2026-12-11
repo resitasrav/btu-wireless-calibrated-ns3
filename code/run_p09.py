@@ -165,6 +165,15 @@ def main() -> int:
         default=None,
         help="Virgülle ayrılmış run numarası filtresi (ör. 1; --output zorunlu).",
     )
+    ap.add_argument(
+        "--use-pilot-measurement",
+        action="store_true",
+        help=(
+            "Onaylı p1_n beklenirken calibration/class_calibration_v1.json içindeki "
+            "pilot_measurement.n ile ayrı etiketli geçici pilot koşusu yapar "
+            "(--output zorunlu ve P09_raw.csv olamaz)."
+        ),
+    )
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -179,21 +188,53 @@ def main() -> int:
     matrix_path = (args.matrix or (repo / "projects" / "P09" / "matrix.json")).resolve()
     matrix = json.loads(matrix_path.read_text(encoding="utf-8"))
 
-    cal_path = (args.calibration or default_calibration(repo)).resolve()
-    if not cal_path.exists():
-        raise SystemExit(
-            f"Resmi sınıf kalibrasyonu bulunamadı: {cal_path}. "
-            "Pilot kalibrasyon gerçek deneylerde kullanılamaz."
+    if args.use_pilot_measurement:
+        if not args.dry_run and (args.output is None or args.output.name == f"{matrix['project_id']}_raw.csv"):
+            raise SystemExit(
+                "HATA: --use-pilot-measurement ile resmi core çıktısına yazılamaz; "
+                "ayrı --output belirtin (ör. results/raw/P09_pilot_raw.csv)."
+            )
+        cal_path = (args.calibration or (repo / "calibration" / "class_calibration_v1.json")).resolve()
+        if not cal_path.exists():
+            raise SystemExit(f"Pilot kalibrasyon dosyası bulunamadı: {cal_path}")
+        cal = json.loads(cal_path.read_text(encoding="utf-8"))
+        pilot = cal.get("pilot_measurement") or {}
+        pilot_n = pilot.get("n")
+        p0_n = cal.get("p0_n", 2.0)
+        if (
+            not isinstance(pilot_n, (int, float))
+            or isinstance(pilot_n, bool)
+            or not math.isfinite(pilot_n)
+            or pilot_n <= 0
+        ):
+            raise SystemExit("HATA: Dosyada geçerli pilot_measurement.n değeri bulunamadı.")
+        print(
+            "[GEÇİCİ PİLOT MODU] Onaylı p1_n beklenirken "
+            f"{cal_path.name} içindeki pilot_measurement.n={pilot_n} "
+            f"({pilot.get('group_id', 'pilot')}) kullanılıyor.",
+            file=sys.stderr,
         )
-    cal = json.loads(cal_path.read_text(encoding="utf-8"))
+        cal = {
+            **cal,
+            "n_textbook": p0_n,
+            "n_median": pilot_n,
+        }
+    else:
+        cal_path = (args.calibration or default_calibration(repo)).resolve()
+        if not cal_path.exists():
+            raise SystemExit(
+                f"Resmi sınıf kalibrasyonu bulunamadı: {cal_path}. "
+                "Pilot kalibrasyon gerçek deneylerde kullanılamaz."
+            )
+        cal = json.loads(cal_path.read_text(encoding="utf-8"))
 
-    validate_class_calibration(cal)
+        validate_class_calibration(cal)
 
-    cal = {
-        **cal,
-        "n_textbook": cal["p0_n"],
-        "n_median": cal["p1_n"],
-    }
+        cal = {
+            **cal,
+            "n_textbook": cal["p0_n"],
+            "n_median": cal["p1_n"],
+        }
 
     is_subset = bool(args.scenarios or args.runs)
     if is_subset and args.output is None and not args.dry_run:

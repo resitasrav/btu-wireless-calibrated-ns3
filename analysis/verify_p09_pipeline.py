@@ -7,6 +7,7 @@ import json
 import math
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -67,19 +68,37 @@ def main() -> int:
     # Starter katalog bütünlük testi
     subprocess.run([sys.executable, str(ROOT / "tests" / "test_catalog.py")], check=True)
 
-    # Dry-run testi
-    proc = subprocess.run(
-        [
-            sys.executable,
-            str(ROOT / "code" / "run_p09.py"),
-            "--ns3-root",
-            str(ROOT / "ns-3.48-placeholder"),
-            "--dry-run",
-        ],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
+    # Dry-run testi (onaylı şema uyumlu geçici test kalibrasyonu ile)
+    mock_cal = {
+        "version": "class_calibration_v1_dry_run_check",
+        "calibration_status": "approved",
+        "valid_groups": ["G1", "G2", "G3", "G4"],
+        "minimum_comparable_groups": 4,
+        "p0_n": 2.0,
+        "p1_n": 2.15,
+    }
+    with tempfile.NamedTemporaryFile(
+        mode="w", suffix=".json", encoding="utf-8", delete=False
+    ) as tmp:
+        json.dump(mock_cal, tmp)
+        tmp_cal_path = Path(tmp.name)
+    try:
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "code" / "run_p09.py"),
+                "--ns3-root",
+                str(ROOT / "ns-3.48-placeholder"),
+                "--calibration",
+                str(tmp_cal_path),
+                "--dry-run",
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+    finally:
+        tmp_cal_path.unlink(missing_ok=True)
     run_lines = [ln for ln in proc.stdout.splitlines() if ln.startswith("[")]
     assert len(run_lines) == 40, f"Dry-run 40 komut üretmeliydi, bulunan: {len(run_lines)}"
 
