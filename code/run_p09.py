@@ -29,6 +29,7 @@ Dondurulmuş starter dosyalarını (`ns3/btu-calibrated-wifi.cc` ve
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -45,50 +46,58 @@ def friis(freq_ghz: float) -> float:
 
 
 
-def validate_class_calibration(cal: dict):
-    status = cal.get("calibration_status")
-    if status != "approved":
-        raise SystemExit(
-            f"Kalibrasyon onaylanmadı: durum={status!r}. "
-            "Sınıf onayı bekleniyor."
-        )
+def validate_class_calibration(cal: dict, approval: dict, transfer: dict,
+                               cal_path: Path, transfer_path: Path):
+    if cal.get("status") != "APPROVED_FOR_TEACHING_ONLY":
+        raise SystemExit("V2 kalibrasyonunun ders kullanımı onaylı değil.")
 
-    valid_groups = cal.get("valid_groups", [])
-    minimum = cal.get("minimum_comparable_groups", 4)
+    if approval.get("status") != "approved_for_coursework_v2":
+        raise SystemExit("V2 resmi onay kaydı geçersiz.")
 
-    if (
-        not isinstance(minimum, int)
-        or isinstance(minimum, bool)
-        or minimum < 1
-    ):
-        raise SystemExit("Minimum geçerli ölçüm grubu sayısı hatalı.")
+    if approval.get("calibration_id") != cal.get("calibration_id"):
+        raise SystemExit("Kalibrasyon kimliği ile onay kaydı eşleşmiyor.")
 
-    if (
-        not isinstance(valid_groups, list)
-        or any(not isinstance(group, str) or not group.strip()
-               for group in valid_groups)
-    ):
-        raise SystemExit("Geçerli ölçüm grubu listesi hatalı.")
+    cal_hash = hashlib.sha256(cal_path.read_bytes()).hexdigest()
+    if cal_hash != approval.get("sha256"):
+        raise SystemExit("V2 kalibrasyon SHA-256 doğrulaması başarısız.")
 
-    unique_groups = set(valid_groups)
-    if len(unique_groups) < minimum:
-        raise SystemExit(
-            f"Yetersiz geçerli ölçüm grubu: {len(unique_groups)}/{minimum}."
-        )
+    transfer_hash = hashlib.sha256(transfer_path.read_bytes()).hexdigest()
+    if transfer_hash != approval.get("transfer_sha256"):
+        raise SystemExit("V2 transfer SHA-256 doğrulaması başarısız.")
 
-    required_values = ("p0_n", "p1_n")
-    for key in required_values:
+    if transfer.get("status") != "APPROVED_FOR_TEACHING_ONLY":
+        raise SystemExit("V2 transfer dosyasının ders kullanımı onaylı değil.")
+
+    if transfer.get("source_calibration_id") != cal.get("calibration_id"):
+        raise SystemExit("Transfer dosyasının kaynak kalibrasyon kimliği uyuşmuyor.")
+
+    if transfer.get("transfer_id") != approval.get("transfer_policy_id"):
+        raise SystemExit("Transfer kimliği resmi onay kaydıyla eşleşmiyor.")
+
+    groups = cal.get("source_group_ids")
+    if not isinstance(groups, list) or len(set(groups)) < 4:
+        raise SystemExit("V2 kalibrasyonunda en az dört geçerli grup bulunmalı.")
+
+    for key in ("n_textbook", "n_median", "n_q1", "n_q3"):
         value = cal.get(key)
-        if (
-            not isinstance(value, (int, float))
-            or isinstance(value, bool)
-            or not math.isfinite(value)
-            or value <= 0
+        if (not isinstance(value, (int, float)) or isinstance(value, bool)
+                or not math.isfinite(value) or value <= 0):
+            raise SystemExit(f"V2 kalibrasyon değeri geçersiz: {key}")
+
+    checks = (
+        ("n_5_p0", cal["n_textbook"]),
+        ("n_5_p1", cal["n_median"]),
+        ("n_5_p2_group_q1", cal["n_q1"]),
+        ("n_5_p3_group_q3", cal["n_q3"]),
+    )
+    for key, expected in checks:
+        actual = transfer.get(key)
+        if not isinstance(actual, (int, float)) or not math.isclose(
+            actual, expected, rel_tol=0, abs_tol=1e-9
         ):
-            raise SystemExit(
-                f"Kalibrasyon bekleniyor: {key} eksik veya geçersiz "
-                "(pozitif ve sonlu bir sayı olmalı)."
-            )
+            raise SystemExit(f"Transfer kalibrasyon değeri uyuşmuyor: {key}")
+
+
 
 def resolve(value, cal: dict):
     if not isinstance(value, str) or not value.startswith("$"):
@@ -136,7 +145,7 @@ def default_ns3_root() -> Path | None:
 
 
 def default_calibration(repo: Path) -> Path:
-    return repo / "calibration" / "outputs" / "class_calibration_v1.json"
+    return repo / "calibration" / "outputs" / "class_calibration_v2.json"
 
 
 def main() -> int:
@@ -187,12 +196,21 @@ def main() -> int:
         )
     cal = json.loads(cal_path.read_text(encoding="utf-8"))
 
-    validate_class_calibration(cal)
+    approval_path = repo / "calibration" / "APPROVED_CORE_CALIBRATION_v2.json"
+    transfer_path = repo / "calibration" / "outputs" / "transfer_24_to_5ghz_v2.json"
+
+    if not approval_path.exists() or not transfer_path.exists():
+        raise SystemExit("V2 resmi onay veya transfer dosyası bulunamadı.")
+
+    approval = json.loads(approval_path.read_text(encoding="utf-8"))
+    transfer = json.loads(transfer_path.read_text(encoding="utf-8"))
+
+    validate_class_calibration(cal, approval, transfer, cal_path, transfer_path)
 
     cal = {
         **cal,
-        "n_textbook": cal["p0_n"],
-        "n_median": cal["p1_n"],
+        "p0_n": cal["n_textbook"],
+        "p1_n": cal["n_median"],
     }
 
     is_subset = bool(args.scenarios or args.runs)

@@ -7,7 +7,7 @@ project_id: P09
 ns-3_version: 3.48
 ns-3_local_path: ~/ns3/ns-3.48
 build_environment: Ubuntu 24.04 x86_64; g++ 13.3.0; cmake 3.28.3; python3 3.12.3
-calibration_file: PENDING (class_calibration_v1 bekleniyor; calibration/outputs/calibrated-channel.json yalniz sentetik demo icindir)
+calibration_file: calibration/outputs/class_calibration_v2.json
 seed_policy: seed=20261005; runs=1,2,3,4,5
 
 frozen_file_hashes_sha256_lf:
@@ -22,4 +22,10 @@ frozen_file_hashes_sha256_crlf_windows_ref:
 
 notes:
   - Dondurulmuş dosyaların ilk commit (0066571) ile git diff'i boştur; LF ve CRLF hash farkı yalnız işletim sistemi satır sonu farkından kaynaklanır.
-  - Eğitmen `class_calibration_v1` dosyasını yayımladığında `calibration/outputs/class_calibration_v1.json` olarak ekleyip SHA-256 değerini buraya işleyin.
+  - P09 çalıştırmaları resmi V2 ders kalibrasyonu ve onaylı transfer politikası kullanılarak gerçekleştirilmiştir.
+
+
+v2_calibration_files_sha256:
+  calibration/outputs/class_calibration_v2.json: 2ade82ba4d140b29420e40c0120e5c2147c1af02e9986d8db52227fdb86a0053
+  calibration/outputs/transfer_24_to_5ghz_v2.json: 5828d1765ffc1995a154dbd723518772d79d6d9765df4afda8b2defb1ad8efa7
+  calibration/APPROVED_CORE_CALIBRATION_v2.json: ce2c7dcdbacb806ea9c4226206b50d49ed5cb23118a48488f06159ba5a8d5164
