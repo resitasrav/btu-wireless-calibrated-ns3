@@ -1,4 +1,5 @@
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -8,83 +9,95 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RUNNER = ROOT / "scripts" / "run_matrix.py"
 MATRIX = ROOT / "projects" / "P09" / "matrix.json"
-
-CALIBRATION = {
-    "calibration_status": "approved",
-    "valid_groups": ["G01", "G02", "G03", "G04"],
-    "minimum_comparable_groups": 4,
-    "p0_n": 2.0,
-    "p1_n": 2.1,
-    "p2_n": 2.0,
-    "p3_n": 2.2
-}
+from scripts.run_matrix import plan_runs, read_json
 
 
 class TestRunnerSafety(unittest.TestCase):
 
-    def run_dry(self, calibration_path, temp_dir, extra_args=None):
-        command = [
-            sys.executable, str(RUNNER),
-            "--ns3-root", str(Path(temp_dir) / "ns3"),
-            "--matrix", str(MATRIX),
-            "--calibration", str(calibration_path),
-            "--dry-run"
-        ]
-        if extra_args:
-            command.extend(extra_args)
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
 
-        return subprocess.run(
-            command, capture_output=True, text=True
+        self.calibration = self.root / "class_calibration_v2.json"
+        self.transfer = self.root / "transfer_24_to_5ghz_v2.json"
+        self.lock = self.root / "APPROVED_CORE_CALIBRATION_v2.json"
+        self.matrix = self.root / "matrix.json"
+
+        shutil.copy2(ROOT / "calibration/outputs/class_calibration_v2.json",
+                     self.calibration)
+        shutil.copy2(ROOT / "calibration/outputs/transfer_24_to_5ghz_v2.json",
+                     self.transfer)
+        shutil.copy2(ROOT / "calibration/APPROVED_CORE_CALIBRATION_v2.json",
+                     self.lock)
+
+        matrix_data = json.loads(MATRIX.read_text(encoding="utf-8"))
+        self.matrix.write_text(
+            json.dumps(matrix_data, indent=2),
+            encoding="utf-8"
         )
 
-    def test_default_seed_is_passed(self):
-        with tempfile.TemporaryDirectory() as temp_dir:
-            cal_path = Path(temp_dir) / "calibration.json"
-            cal_path.write_text(json.dumps(CALIBRATION), encoding="utf-8")
+    def run_dry(self, output=None):
+        command = [
+            sys.executable, str(RUNNER),
+            "--repo-root", str(ROOT),
+            "--ns3-root", str(self.root / "ns3"),
+            "--matrix", str(self.matrix),
+            "--calibration", str(self.calibration),
+            "--dry-run"
+        ]
+        if output is not None:
+            command.extend(["--output", str(output)])
 
-            result = self.run_dry(cal_path, temp_dir)
+        return subprocess.run(command, capture_output=True, text=True)
 
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn("--seed=20261005", result.stdout)
+    def test_default_seed_is_used(self):
+        result = self.run_dry()
 
-    def test_custom_seed_is_passed(self):
-        with tempfile.TemporaryDirectory() as temp_dir:
-            cal_path = Path(temp_dir) / "calibration.json"
-            cal_path.write_text(json.dumps(CALIBRATION), encoding="utf-8")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        matrix = read_json(self.matrix)
+        calibration = read_json(self.calibration)
+        plan = plan_runs(matrix, calibration, self.root / "out.csv")
+        self.assertTrue(all(key[3] == "20261005" for key, _ in plan))
+        self.assertNotIn("--seed=", result.stdout)
 
-            result = self.run_dry(
-                cal_path, temp_dir, ["--seed", "12345"]
-            )
+    def test_custom_seed_from_matrix_is_passed(self):
+        matrix_data = json.loads(self.matrix.read_text(encoding="utf-8"))
+        matrix_data["base_args"]["seed"] = 12345
+        self.matrix.write_text(
+            json.dumps(matrix_data, indent=2),
+            encoding="utf-8"
+        )
 
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn("--seed=12345", result.stdout)
+        result = self.run_dry()
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--seed=12345", result.stdout)
 
     def test_existing_csv_is_not_deleted(self):
-        with tempfile.TemporaryDirectory() as temp_dir:
-            cal_path = Path(temp_dir) / "calibration.json"
-            cal_path.write_text(json.dumps(CALIBRATION), encoding="utf-8")
+        ns3 = self.root / "ns3"
+        (ns3 / "scratch").mkdir(parents=True)
+        (ns3 / "ns3").write_text("#!/bin/sh\n", encoding="utf-8")
+        output = self.root / "existing.csv"
+        original = "onceki deney verisi\n"
+        output.write_text(original, encoding="utf-8")
 
-            output_path = Path(temp_dir) / "existing.csv"
-            original = "onceki deney verisi\n"
-            output_path.write_text(original, encoding="utf-8")
+        result = subprocess.run(
+            [
+                sys.executable, str(RUNNER),
+                "--repo-root", str(ROOT),
+                "--ns3-root", str(self.root / "ns3"),
+                "--matrix", str(self.matrix),
+                "--calibration", str(self.calibration),
+                "--output", str(output)
+            ],
+            capture_output=True,
+            text=True
+        )
 
-            result = subprocess.run(
-                [
-                    sys.executable, str(RUNNER),
-                    "--ns3-root", str(Path(temp_dir) / "ns3"),
-                    "--matrix", str(MATRIX),
-                    "--calibration", str(cal_path),
-                    "--output", str(output_path)
-                ],
-                capture_output=True,
-                text=True
-            )
-
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn("Çıktı dosyası zaten mevcut", result.stderr)
-            self.assertEqual(
-                output_path.read_text(encoding="utf-8"), original
-            )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Çıktı/manifest zaten var", result.stderr)
+        self.assertEqual(output.read_text(encoding="utf-8"), original)
 
 
 if __name__ == "__main__":
