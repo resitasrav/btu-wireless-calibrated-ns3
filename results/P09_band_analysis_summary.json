@@ -1,0 +1,42 @@
+{
+  "project": "P09",
+  "status": "analysis_pass",
+  "calibration_id": "class_calibration_v2",
+  "calibration_band_semantics": "mixed",
+  "n_assumption": "Pooled mixed-band n is applied equally to 2.4 and 5 GHz; only the 1 m Friis reference loss changes by band.",
+  "input_rows": 40,
+  "matched_pairs": 20,
+  "reference_loss_2p4_db": 40.0520080561155,
+  "reference_loss_5_db": 46.42718330860375,
+  "reference_loss_delta_db": 6.375175252488255,
+  "metrics": {
+    "aggregate_throughput_mbps": {
+      "mean_difference_5_minus_2p4": 0.05884589999999999,
+      "sd_of_paired_differences": 0.0034758299864545805,
+      "positive_pairs": 20,
+      "negative_pairs": 0,
+      "equal_pairs": 0
+    },
+    "pdr_pct": {
+      "mean_difference_5_minus_2p4": 0.28756590000000004,
+      "sd_of_paired_differences": 0.016983863254339558,
+      "positive_pairs": 20,
+      "negative_pairs": 0,
+      "equal_pairs": 0
+    },
+    "mean_delay_ms": {
+      "mean_difference_5_minus_2p4": -0.09079010000000001,
+      "sd_of_paired_differences": 0.008270007381782487,
+      "positive_pairs": 0,
+      "negative_pairs": 20,
+      "equal_pairs": 0
+    },
+    "jain_fairness": {
+      "mean_difference_5_minus_2p4": 2e-06,
+      "sd_of_paired_differences": 4.5883146774112356e-07,
+      "positive_pairs": 20,
+      "negative_pairs": 0,
+      "equal_pairs": 0
+    }
+  }
+}
