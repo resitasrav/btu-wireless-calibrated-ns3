@@ -1,0 +1,14 @@
+{
+  "status": "pilot_pass",
+  "project": "P09",
+  "calibration_id": "class_calibration_v2",
+  "scenarios": [
+    "b2p4-d5-P0",
+    "b2p4-d5-P1",
+    "b5p0-d5-P0",
+    "b5p0-d5-P1"
+  ],
+  "runs": 4,
+  "csv": "/home/esma/btu-wireless-calibrated-ns3/results/P09_pilot.csv",
+  "manifest": "/home/esma/btu-wireless-calibrated-ns3/results/P09_pilot.csv.manifest.json"
+}
