@@ -17,6 +17,12 @@ Thumbs.db
 .idea/
 *.swp
 *.tmp
+.~lock.*#
+
+# Local submission bundle (kept out of git)
+teslim/
+teslim*.zip
+P09_Teslim*.zip
 
 # NOTE: In this private student repository, validated raw results (results/raw/),
 # summary CSVs (results/summary/), and reproducible figures (figures/) ARE tracked.
