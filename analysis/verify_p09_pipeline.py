@@ -28,7 +28,14 @@ REQUIRED_PATHS = [
     "data/processed",
     "results/raw",
     "results/summary",
-    "analysis/plot_p09_results.py",
+    "calibration/APPROVED_CORE_CALIBRATION_v2.json",
+    "calibration/outputs/class_calibration_v2.json",
+    "calibration/outputs/transfer_24_to_5ghz_v2.json",
+    "scripts/p09_band_analysis.py",
+    "scripts/plot_p09_analysis.py",
+    "analysis/plot_p09_pilot_v1.py",
+    "results/P09_raw.csv",
+    "results/P09_summary.csv",
     "figures",
     "report/final_report_outline.md",
     "report/presentation_outline.md",
@@ -85,11 +92,13 @@ def main() -> int:
 
     # Grafik ortam kontrolü
     subprocess.run(
-        [sys.executable, str(ROOT / "analysis" / "plot_p09_results.py"), "--check-only"],
+        [sys.executable, str(ROOT / "analysis" / "plot_p09_pilot_v1.py"), "--check-only"],
         check=True,
     )
 
-    raw_csv = ROOT / "results" / "raw" / "P09_raw.csv"
+    raw_csv = ROOT / "results" / "P09_raw.csv"
+    if not raw_csv.exists():
+        raw_csv = ROOT / "results" / "raw" / "P09_raw.csv"
     if raw_csv.exists():
         subprocess.run(
             [sys.executable, str(ROOT / "scripts" / "validate_results.py"), str(raw_csv)],
@@ -97,7 +106,7 @@ def main() -> int:
         )
         print(f"Raw CSV doğrulandı: {raw_csv}")
     else:
-        print("Bilgi: results/raw/P09_raw.csv henüz yok (ns-3.48 koşuları bekleniyor).")
+        print("Bilgi: P09_raw.csv henüz yok (ns-3.48 koşuları bekleniyor).")
 
     if errors:
         for e in errors:

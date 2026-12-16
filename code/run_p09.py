@@ -15,16 +15,16 @@ Dondurulmuş starter dosyalarını (`ns3/btu-calibrated-wifi.cc` ve
   # 2) Hafta 7 baseline checkpoint (P0 vs P1 tek koşu):
   python3 code/run_p09.py \
     --ns3-root /path/to/ns-3.48 \
-    --calibration calibration/outputs/class_calibration_v1.json \
+    --calibration calibration/outputs/class_calibration_v2.json \
     --scenarios b5p0-d5-P0,b5p0-d5-P1 \
     --runs 1 \
-    --output results/raw/P09_baseline_checkpoint.csv
+    --output results/P09_baseline_checkpoint.csv
 
   # 3) Tüm 40 frozen core koşusunu çalıştır:
   python3 code/run_p09.py \
     --ns3-root /path/to/ns-3.48 \
-    --calibration calibration/outputs/class_calibration_v1.json \
-    --output results/raw/P09_raw.csv
+    --calibration calibration/outputs/class_calibration_v2.json \
+    --output results/P09_raw.csv
 """
 from __future__ import annotations
 
