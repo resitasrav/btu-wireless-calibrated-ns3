@@ -257,7 +257,7 @@ Proje sürecinde simülasyon ortamı, ölçüm verileri, kalibrasyon, analiz ve 
 - `scripts/plot_p09_analysis.py` ile grafik çalışmalarının hazırlanması.
 - Pilot çalışma ve analiz süreçlerine yönelik testlerin geliştirilmesi.
 - Dokümantasyon ve yapay zekâ kullanım açıklamalarının düzenlenmesi.
-
+- Teknik raporun hazırlanması.
 ### Reşit Asrav
 
 - Ubuntu ve ns-3.48 geliştirme ortamının hazırlanması.
